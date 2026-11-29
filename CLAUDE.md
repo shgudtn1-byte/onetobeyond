@@ -8,7 +8,9 @@
 - 배포: `main`에 push하면 형수님 Netlify 프로젝트 `onetobeyond`(https://onetobeyond.netlify.app, 팀 hyeongsu-roh)에 자동 배포됩니다. Publish directory = `site`, 빌드 명령 없음.
 - 2026-11-29 기준 onetobeyond.org 도메인은 아직 원규 님의 옛 Netlify 프로젝트 `moonlit-fox-8252c4`에 붙어 있습니다. 도메인을 새 프로젝트로 옮기기 전까지는 push해도 onetobeyond.org는 바뀌지 않습니다.
 - 데이터: Supabase `tmsvplpommtdxvhyqusw` (스키마 `supabase/schema.sql`, RLS로 권한 검사).
-- 디자인: 2026-11-29부터 **라군(Lagune)** 테마. `site/theme.css`가 원래 `style.css` 위에 덮어씁니다 (깊은 청록, 표지 사진 전면, 오렌지·초록 로고). 글꼴은 프리텐다드(`site/assets/fonts/pretendard`, 자체 호스팅)이고 한국어는 `word-break: keep-all`. `design-package/DESIGN-SYSTEM.md`의 오프화이트 규칙은 예전 디자인 기준이라 색·글꼴은 theme.css가 우선입니다. 후원·결제 기능은 여전히 넣지 않습니다.
+- 디자인은 **편지마다** 고릅니다 (편지 data의 `theme`). `lagune`(라군, 깊은 청록·큰 표지 사진, 기본값)과 `bonjour`(봉주르, 연두색·손글씨 로고, 첫 편지). 규칙은 `site/render.js`의 `THEMES`/`themeOf` — `theme`이 없으면 `LEGACY_THEMES`(first-letter → bonjour), 그다음 라군. CSS는 `site/theme.css`에서 `[data-theme="…"]`로 나뉘고, 공개 화면은 `<body>`, 관리자 미리보기는 `.preview-shell`에 붙습니다. 관리자 편집 화면 맨 위 ‘디자인’에서 고릅니다. 새 디자인을 추가하면 THEMES와 theme.css 둘 다에 넣으세요.
+- 글꼴은 프리텐다드(`site/assets/fonts/pretendard`, 자체 호스팅), 봉주르 로고만 Kaushan Script. 한국어는 `word-break: keep-all`. `design-package/DESIGN-SYSTEM.md`의 오프화이트 규칙은 예전 기준이라 theme.css가 우선입니다. 후원·결제 기능은 넣지 않습니다.
+- 지난 기도편지: 공개 화면 아래 ‘지난 기도편지’ 카드 목록(지금 보는 편지 제외)과 위쪽 ‘기도편지 모아보기’ 선택 상자. 순서는 관리자에서 정한 site_settings.order.
 - 로컬 확인: `cd site && python3 -m http.server 8000`
 - 글·사진·주소록 수정은 관리자 화면(/admin)에서 합니다. 코드는 디자인이나 기능을 바꿀 때만 고칩니다.
 - 비밀값(접속 코드, service_role 키, Resend 키, Google client secret)은 절대 커밋하지 않습니다. `config.js`의 publishable key는 공개용이라 괜찮습니다.

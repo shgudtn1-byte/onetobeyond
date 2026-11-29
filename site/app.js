@@ -39,17 +39,35 @@ function subscribeHTML() {
   return `<section class="section subscribe" id="subscribe"><div class="section-head"><div><div class="eyebrow">STAY CONNECTED</div><h2>새 소식 받아보기</h2><p class="community-intro">새 기도편지가 나오면 이메일로 알려 드릴게요.</p></div></div>${s.sent ? '<div class="empty">신청해 주셔서 감사해요.<br><small>새 소식이 나오면 이메일로 보내 드릴게요.</small></div>' : `<form class="c-form subscribe-form" data-form="subscribe" novalidate><label class="form-label" for="sub-name">이름</label><input id="sub-name" name="name" maxlength="40" autocomplete="name" required><label class="form-label" for="sub-email">이메일</label><input id="sub-email" name="email" type="email" maxlength="200" autocomplete="email" required><div class="form-error" role="alert">${esc(s.error)}</div><button class="btn" type="submit" ${s.sending ? 'disabled' : ''}>${s.sending ? '신청하는 중…' : '소식 받기'}</button></form>`}</section>`;
 }
 
+// 지난 기도편지: 지금 보고 있는 편지를 뺀 나머지 (최신순)
+function archiveHTML(ordered, current) {
+  const a = esc, others = ordered.filter(e => e.id !== current.id);
+  if (!others.length) return '';
+  return `<section class="section archive" id="archive"><div class="section-head"><div><div class="eyebrow">LETTERS</div><h2>지난 기도편지</h2></div><p>지금까지 보낸 편지를 모두 다시 읽을 수 있어요.</p></div><div class="archive-list">${others.map(e => {
+    const img = R.safeUrl(e.cover);
+    return `<a class="archive-card" href="?letter=${encodeURIComponent(e.id)}" data-action="open-letter" data-id="${a(e.id)}"><span class="thumb">${img ? `<img loading="lazy" src="${a(img)}" alt="">` : ''}</span><span class="meta">No. ${a(e.issue)} · ${a(String(e.date || '').replaceAll('-', '. '))}</span><b>${a(String(e.title).replace(/\n/g, ' '))}</b></a>`;
+  }).join('')}</div></section>`;
+}
+
+function openLetter(id) {
+  state.current = id;
+  history.pushState(null, '', '?letter=' + encodeURIComponent(id));
+  render();
+  scrollTo({ top: 0 });
+}
+
 function render() {
   const l = letter(), a = esc;
   document.documentElement.style.setProperty('--size', state.size + 'px');
   document.title = `${String(l.title).replace(/\n/g, ' ')} · One to Beyond`;
+  document.body.dataset.theme = R.themeOf(l);
   const ordered = DATA.order.map(id => letters().find(x => x.id === id)).filter(Boolean).concat(letters().filter(x => !DATA.order.includes(x.id)));
   $('#app').innerHTML = `
-<header class="site-header"><div class="header-inner"><a class="brand" href="#top" data-action="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span></a><nav><a href="#letter">기도편지</a><a href="#prayers">함께 기도</a><a href="#community">마음 나눔</a></nav></div></header>
+<header class="site-header"><div class="header-inner"><a class="brand" href="#top" data-action="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span><span class="brand-bonjour">Bonjour <b>Côte d’Ivoire</b></span></a><nav><a href="#letter">기도편지</a><a href="#prayers">함께 기도</a>${DATA.letters.length > 1 ? '<a href="#archive">지난 편지</a>' : ''}<a href="#community">마음 나눔</a></nav></div></header>
 <div class="wrap" id="top"><div class="edition-tools"><label for="edition">기도편지 모아보기<select id="edition">${ordered.map(e => `<option value="${a(e.id)}" ${e.id === l.id ? 'selected' : ''}>No. ${a(e.issue)} · ${a(e.date)} · ${a(String(e.title).replace(/\n/g, ' '))}</option>`).join('')}</select></label><div class="size-controls"><span>글자 크기</span><button data-action="size" data-step="-1" aria-label="글자 작게" ${state.size <= 16 ? 'disabled' : ''}>A−</button><button data-action="size" data-step="1" aria-label="글자 크게" ${state.size >= 24 ? 'disabled' : ''}>A+</button></div></div>
 ${R.letterHTML(l, ctx)}</div>
 ${R.prayersHTML(l, ctx)}
-<div class="wrap"><section class="section" id="community"><div id="community-root"></div></section>${subscribeHTML()}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
+<div class="wrap">${archiveHTML(ordered, l)}<section class="section" id="community"><div id="community-root"></div></section>${subscribeHTML()}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
   window.OTBCommunity?.mount(l.id);
 }
 
@@ -99,12 +117,15 @@ document.addEventListener('click', async ev => {
   if (act === 'close') close();
   else if (act === 'to-letter') $('#letter').scrollIntoView({ behavior: 'smooth' });
   else if (act === 'top') scrollTo({ top: 0, behavior: 'smooth' });
+  else if (act === 'open-letter') openLetter(id);
   else if (act === 'react') { const t = b.dataset.type; state[t][id] = !state[t][id]; save(); render(); document.querySelector(`[data-action="react"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); }
   else if (act === 'size') { state.size = Math.max(16, Math.min(24, state.size + Number(b.dataset.step))); save(); render(); }
   else if (act === 'share') await share();
   else if (act === 'photo') modal(`<img src="${esc(b.dataset.src)}" alt="${esc(b.dataset.caption)}">${b.dataset.caption ? `<p class="help">${esc(b.dataset.caption)}</p>` : ''}`, '사진 크게 보기');
 });
-document.addEventListener('change', ev => { if (ev.target.id === 'edition') { state.current = ev.target.value; history.replaceState(null, '', '?letter=' + encodeURIComponent(state.current)); render(); scrollTo({ top: 0 }); } });
+document.addEventListener('change', ev => { if (ev.target.id === 'edition') openLetter(ev.target.value); });
+// 브라우저 ‘뒤로’로 이전에 보던 편지로 돌아가기
+window.addEventListener('popstate', () => { if (!DATA) return; const want = new URLSearchParams(location.search).get('letter'); state.current = DATA.letters.some(l => l.id === want) ? want : null; render(); scrollTo({ top: 0 }); });
 document.addEventListener('submit', ev => { if (ev.target.dataset?.form === 'subscribe') { ev.preventDefault(); subscribe(ev.target); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('.modal')) close();

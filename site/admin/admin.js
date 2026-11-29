@@ -120,12 +120,13 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
     const issue = Math.max(0, ...S.letters.map(l => Number(l.data.issue) || 0)) + 1;
     const id = 'letter-' + today().replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 6);
     return { id, issue, date: today(), title: '새 기도편지', subtitle: '', cover: '', sidePhoto: '', intro: '<p>안녕하세요.</p><p>이달의 안부를 전합니다.</p>', quote: '',
-      sections: [{ title: '이달의 이야기', html: '<p>새로운 소식을 적어 주세요.</p>', photos: [] }], prayers: [{ title: '', body: '' }], gallery: [], youtube: clone(DEFAULT_YT) };
+      sections: [{ title: '이달의 이야기', html: '<p>새로운 소식을 적어 주세요.</p>', photos: [] }], prayers: [{ title: '', body: '' }], gallery: [], youtube: clone(DEFAULT_YT), theme: R.DEFAULT_THEME };
   }
   function normalize(d) {
     d.sections = (d.sections || []).map(s => ({ title: s.title || '', html: s.html ?? R.textToHtml((s.paragraphs || []).join('\n\n')), photos: s.photos || [] }));
     d.prayers = d.prayers || []; d.gallery = d.gallery || []; d.youtube = d.youtube || { url: '', title: '', description: '' };
     d.intro = /<p[\s>]/.test(d.intro || '') ? d.intro : R.textToHtml(d.intro);
+    d.theme = R.themeOf(d);
     return d;
   }
   const localKey = id => 'otb-admin-local-' + id;
@@ -184,6 +185,7 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
 ${E.restore ? `<div class="banner">이 기기에 저장되지 않은 수정본이 있어요 (${esc(fmt(new Date(E.restore.at).toISOString()))}).<div class="row-actions"><button class="btn small" data-a="restore">수정본 불러오기</button><button class="btn secondary small" data-a="discard-local">버리기</button></div></div>` : ''}
 <form id="ed" novalidate onsubmit="return false">
 <div class="two"><div>${field('issue', '소식지 번호', d.issue, 'type="number" min="1" inputmode="numeric"')}</div><div>${field('date', '날짜', d.date, 'type="date"')}</div></div>
+<label class="form-label" for="f-theme">디자인</label><select id="f-theme" data-k="theme">${Object.entries(R.THEMES).map(([k, v]) => `<option value="${k}" ${d.theme === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><p class="help">이 편지만 이 디자인으로 보여요. 지난 편지는 각자 고른 디자인 그대로 남아요.</p>
 ${area('title', '제목 · 줄바꿈 가능', d.title, 2)}
 ${area('subtitle', '소제목', d.subtitle, 2)}
 ${singlePhoto('cover', '대표 사진 (첫 화면)', d.cover)}
@@ -312,8 +314,8 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
     readForm();
     const d = S.E.data;
     const fake = { react: (t, id, label) => label ? `<span class="reaction">${t === 'likes' ? '♡' : '✧'} ${esc(label)} <span>0</span></span>` : '<span class="reaction heart-only">♡</span>', share: () => '<span class="reaction">↗ 공유</span>' };
-    $('#modal-root').innerHTML = `<div class="preview-shell" role="dialog" aria-modal="true" aria-label="미리보기"><div class="preview-top"><span>미리보기 · 아직 저장·공개되지 않은 내용도 보여요</span><span class="spacer"></span><button data-a="close-preview">닫기</button></div>
-<header class="site-header"><div class="header-inner"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span></span></div></header>
+    $('#modal-root').innerHTML = `<div class="preview-shell" data-theme="${esc(R.themeOf(d))}" role="dialog" aria-modal="true" aria-label="미리보기"><div class="preview-top"><span>미리보기 · 아직 저장·공개되지 않은 내용도 보여요</span><span class="spacer"></span><button data-a="close-preview">닫기</button></div>
+<header class="site-header"><div class="header-inner"><span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span><span class="brand-bonjour">Bonjour <b>Côte d’Ivoire</b></span></span></div></header>
 <div class="wrap">${R.letterHTML(d, fake)}</div>${R.prayersHTML(d, fake)}<div class="wrap"><footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span></footer></div></div>`;
     document.body.style.overflow = 'hidden';
     $('.preview-shell button').focus();

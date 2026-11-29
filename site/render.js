@@ -110,6 +110,13 @@
     } catch {}
     return /^[\w-]{11}$/.test(url.trim()) ? url.trim() : '';
   }
+  // ---------- 편지별 디자인 ----------
+  // 편지 data.theme 값. 비어 있으면 아래 규칙으로 정합니다.
+  const THEMES = { lagune: '라군 · 깊은 청록, 큰 표지 사진', bonjour: '봉주르 · 연두색, 첫 편지 디자인' };
+  const DEFAULT_THEME = 'lagune';
+  const LEGACY_THEMES = { 'first-letter': 'bonjour' }; // 디자인을 고르기 전에 공개된 첫 편지
+  const themeOf = l => (l && THEMES[l.theme]) ? l.theme : (l && LEGACY_THEMES[l.id]) || DEFAULT_THEME;
+
   const safeUrl = u => /^(https:\/\/|\/(?!\/)|data:image\/(jpeg|png|webp|gif);base64,)/.test(String(u || '')) ? String(u) : '';
 
   // ---------- letter page ----------
@@ -138,5 +145,5 @@ ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt
     return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => `<article class="prayer-card"><span class="prayer-number">${pad(i + 1)}</span><h3>${a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`).join('')}</div><p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
   }
 
-  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML };
+  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf };
 })();
