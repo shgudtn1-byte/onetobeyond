@@ -4,7 +4,9 @@
 처음 만든 사람은 손원규이고, 2026-11-21에 인계받았어요. 전체 설명은 `HANDOVER.md`와 `README.md`를 먼저 읽으세요.
 
 - 사용자에게는 항상 한국어로 답합니다.
-- 정적 사이트(빌드 없음): `site/`가 배포 단위. Netlify 프로젝트 `moonlit-fox-8252c4`.
+- 정적 사이트(빌드 없음): `site/`가 배포 단위.
+- 배포: `main`에 push하면 형수님 Netlify 프로젝트 `onetobeyond`(https://onetobeyond.netlify.app, 팀 hyeongsu-roh)에 자동 배포됩니다. Publish directory = `site`, 빌드 명령 없음.
+- 2026-11-29 기준 onetobeyond.org 도메인은 아직 원규 님의 옛 Netlify 프로젝트 `moonlit-fox-8252c4`에 붙어 있습니다. 도메인을 새 프로젝트로 옮기기 전까지는 push해도 onetobeyond.org는 바뀌지 않습니다.
 - 데이터: Supabase `tmsvplpommtdxvhyqusw` (스키마 `supabase/schema.sql`, RLS로 권한 검사).
 - 디자인 규칙: `design-package/DESIGN-SYSTEM.md`를 지킵니다 (오프화이트 Editorial Letter, 후원·결제 기능 없음).
 - 로컬 확인: `cd site && python3 -m http.server 8000`
