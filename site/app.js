@@ -67,8 +67,9 @@ function render() {
 <div class="wrap" id="top"><div class="edition-tools"><label for="edition">기도편지 모아보기<select id="edition">${ordered.map(e => `<option value="${a(e.id)}" ${e.id === l.id ? 'selected' : ''}>No. ${a(e.issue)} · ${a(e.date)} · ${a(String(e.title).replace(/\n/g, ' '))}</option>`).join('')}</select></label><div class="size-controls"><span>글자 크기</span><button data-action="size" data-step="-1" aria-label="글자 작게" ${state.size <= 16 ? 'disabled' : ''}>A−</button><button data-action="size" data-step="1" aria-label="글자 크게" ${state.size >= 24 ? 'disabled' : ''}>A+</button></div></div>
 ${R.letterHTML(l, ctx)}</div>
 ${R.prayersHTML(l, ctx)}
-<div class="wrap">${archiveHTML(ordered, l)}<section class="section" id="community"><div id="community-root"></div></section>${subscribeHTML()}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
+<div class="wrap"><div id="notes-root"></div>${archiveHTML(ordered, l)}<section class="section" id="community"><div id="community-root"></div></section>${subscribeHTML()}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
   window.OTBCommunity?.mount(l.id);
+  window.OTBNotes?.mount(l.id);
 }
 
 function modal(html, label) {

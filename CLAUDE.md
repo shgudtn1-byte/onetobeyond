@@ -15,3 +15,4 @@
 - 글·사진·주소록 수정은 관리자 화면(/admin)에서 합니다. 코드는 디자인이나 기능을 바꿀 때만 고칩니다.
 - 비밀값(접속 코드, service_role 키, Resend 키, Google client secret)은 절대 커밋하지 않습니다. `config.js`의 publishable key는 공개용이라 괜찮습니다.
 - 인계 시점의 zip은 사이트에 올라간 버전보다 조금 더 새로웠습니다 (`render.js`의 data:image 허용, `community.js`의 Google 로그인 준비 확인). 다음 배포 때 이 변경도 함께 올라갑니다.
+- 한 줄 마음 (2026-12): 편지 아래 방문자가 로그인 없이 이름+한 줄(120자)을 남기고 모두가 읽음. 표 `letter_notes`, 방문자는 `add_letter_note()` RPC로만 씀(길이 검사·도배 방지). 공개 화면 `site/notes.js`(표가 없거나 실패하면 조용히 숨김), 관리자 탭 ‘한 줄 마음’에서 답글·하트·숨기기·삭제. SQL은 `supabase/2026-12-letter-notes.sql`(schema.sql에도 포함) — Supabase SQL Editor에서 실행해야 켜짐.

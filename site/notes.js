@@ -1,0 +1,93 @@
+'use strict';
+// 편지 아래 "한 줄 마음": 방문자가 이름과 한 줄을 남기고, 모두가 읽어요.
+// 선교사 가정(관리자)의 답글과 하트는 관리자 화면에서 달아요.
+// 표가 아직 없거나(SQL 적용 전) 불러오지 못하면 이 부분은 조용히 숨겨요.
+(function () {
+  const R = window.OTBRender, esc = R.esc;
+  const sb = window.OTBSupabase('otb-notes-unused');
+  const NAME_KEY = 'onetobeyond-note-name';
+  const MAX = 120;
+  const cache = {}; // letterId -> { items, state: 'loading'|'ready'|'off' }
+  let current = null, sending = false, formError = '', draft = '';
+
+  const savedName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } };
+  const rememberName = n => { try { localStorage.setItem(NAME_KEY, n); } catch {} };
+  const when = iso => {
+    try {
+      const d = new Date(iso), diff = (Date.now() - d) / 1000;
+      if (diff < 60) return '방금';
+      if (diff < 3600) return Math.floor(diff / 60) + '분 전';
+      if (diff < 86400) return Math.floor(diff / 3600) + '시간 전';
+      return d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+    } catch { return ''; }
+  };
+
+  function itemHTML(n) {
+    return `<li class="note"><div class="note-line"><b class="note-name">${esc(n.name)}</b><span class="note-body">${esc(n.body)}</span></div>
+<div class="note-meta"><span>${esc(when(n.created_at))}</span>${n.hearted ? '<span class="note-heart" title="선교사 가정이 하트를 눌렀어요">♥ 선교사 가정</span>' : ''}</div>
+${n.reply ? `<div class="note-reply"><span class="note-reply-from">선교사 가정</span>${esc(n.reply)}</div>` : ''}</li>`;
+  }
+
+  function paint() {
+    const root = document.getElementById('notes-root');
+    if (!root || !current) return;
+    const c = cache[current];
+    if (!sb.enabled || !c || c.state === 'off') { root.innerHTML = ''; return; }
+    const list = c.state === 'loading' ? '<p class="notes-empty">불러오는 중…</p>'
+      : c.items.length ? `<ul class="notes-list">${c.items.map(itemHTML).join('')}</ul>`
+      : '<p class="notes-empty">첫 번째 한 줄을 남겨 주세요.</p>';
+    root.innerHTML = `<section class="section notes" id="notes" aria-labelledby="notes-title">
+<div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">한 줄 마음 남기기</h2></div><p>편지를 읽고 떠오른 마음을 한 줄로 남겨 주세요.<br>남긴 글은 이 편지를 읽는 모두가 함께 봐요.</p></div>
+<form class="notes-form" data-form="note" novalidate>
+<label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" placeholder="이름" value="${esc(savedName())}" required>
+<label class="sr" for="note-body">한 줄 마음</label><input id="note-body" name="body" maxlength="${MAX}" autocomplete="off" placeholder="한 줄 마음 (120자까지)" value="${esc(draft)}" required>
+<input class="sr" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn" type="submit" ${sending ? 'disabled' : ''}>${sending ? '남기는 중…' : '남기기'}</button>
+<div class="form-error" role="alert">${esc(formError)}</div>
+</form>
+${list}</section>`;
+  }
+
+  async function load(id) {
+    cache[id] = cache[id] || { items: [], state: 'loading' };
+    paint();
+    try {
+      const rows = await sb.api(`/rest/v1/letter_notes?select=id,name,body,reply,hearted,created_at&letter_id=eq.${encodeURIComponent(id)}&order=created_at.desc&limit=200`);
+      cache[id] = { items: rows || [], state: 'ready' };
+    } catch { cache[id] = { items: [], state: 'off' }; }
+    if (current === id) paint();
+  }
+
+  async function submit(form) {
+    const d = new FormData(form);
+    const name = String(d.get('name') || '').trim(), body = String(d.get('body') || '').trim();
+    draft = body;
+    if (String(d.get('website') || '')) return; // 자동 등록 프로그램
+    if (!name) { formError = '이름을 적어 주세요.'; return paint(); }
+    if (!body) { formError = '한 줄 마음을 적어 주세요.'; return paint(); }
+    if (body.length > MAX) { formError = `${MAX}자 안으로 적어 주세요.`; return paint(); }
+    sending = true; formError = ''; paint();
+    const id = current;
+    try {
+      const newId = await sb.api('/rest/v1/rpc/add_letter_note', { method: 'POST', body: JSON.stringify({ p_letter: id, p_name: name, p_body: body }) });
+      rememberName(name);
+      if (newId) cache[id].items.unshift({ id: newId, name, body, reply: null, hearted: false, created_at: new Date().toISOString() });
+      draft = '';
+    } catch (e) {
+      formError = /too many/.test(e.message) ? '지금 글이 많이 올라오고 있어요. 1분 뒤에 다시 남겨 주세요.' : '남기지 못했어요. 잠시 후 다시 시도해 주세요.';
+    }
+    sending = false; paint();
+    if (!formError) document.querySelector('.notes-list')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  document.addEventListener('submit', ev => { if (ev.target.dataset?.form === 'note') { ev.preventDefault(); submit(ev.target); } });
+  document.addEventListener('input', ev => { if (ev.target.id === 'note-body') draft = ev.target.value; });
+
+  window.OTBNotes = {
+    mount(letterId) {
+      if (current !== letterId) { formError = ''; draft = ''; }
+      current = letterId;
+      if (!cache[letterId]) load(letterId); else paint();
+    },
+  };
+})();
