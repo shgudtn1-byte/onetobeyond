@@ -2,7 +2,8 @@
 // ONE TO BEYOND — public letter page.
 // Letters come from Supabase (published versions only) when site/config.js is
 // filled in; otherwise from content.json. Hearts/Amen are remembered per
-// visitor in this browser. Comments live in community.js.
+// visitor in this browser. One-line notes live in notes.js.
+// (The Google-login 마음 나눔 in community.js was turned off on 2026-12-06; its script is no longer loaded.)
 
 const KEY = 'onetobeyond-public-v1';
 const SITE_URL = 'https://onetobeyond.org/';
@@ -63,11 +64,11 @@ function render() {
   document.body.dataset.theme = R.themeOf(l);
   const ordered = DATA.order.map(id => letters().find(x => x.id === id)).filter(Boolean).concat(letters().filter(x => !DATA.order.includes(x.id)));
   $('#app').innerHTML = `
-<header class="site-header"><div class="header-inner"><a class="brand" href="#top" data-action="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span><span class="brand-bonjour">Bonjour <b>Côte d’Ivoire</b></span></a><nav><a href="#letter">기도편지</a><a href="#prayers">함께 기도</a>${DATA.letters.length > 1 ? '<a href="#archive">지난 편지</a>' : ''}<a href="#community">마음 나눔</a></nav></div></header>
+<header class="site-header"><div class="header-inner"><a class="brand" href="#top" data-action="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span><span class="brand-bonjour">Bonjour <b>Côte d’Ivoire</b></span></a><nav><a href="#letter">기도편지</a><a href="#prayers">함께 기도</a>${DATA.letters.length > 1 ? '<a href="#archive">지난 편지</a>' : ''}<a href="#notes">한 줄 마음</a></nav></div></header>
 <div class="wrap" id="top"><div class="edition-tools"><label for="edition">기도편지 모아보기<select id="edition">${ordered.map(e => `<option value="${a(e.id)}" ${e.id === l.id ? 'selected' : ''}>No. ${a(e.issue)} · ${a(e.date)} · ${a(String(e.title).replace(/\n/g, ' '))}</option>`).join('')}</select></label><div class="size-controls"><span>글자 크기</span><button data-action="size" data-step="-1" aria-label="글자 작게" ${state.size <= 16 ? 'disabled' : ''}>A−</button><button data-action="size" data-step="1" aria-label="글자 크게" ${state.size >= 24 ? 'disabled' : ''}>A+</button></div></div>
 ${R.letterHTML(l, ctx)}</div>
 ${R.prayersHTML(l, ctx)}
-<div class="wrap"><div id="notes-root"></div>${archiveHTML(ordered, l)}<section class="section" id="community"><div id="community-root"></div></section>${subscribeHTML()}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
+<div class="wrap"><div id="notes-root"></div>${archiveHTML(ordered, l)}${subscribeHTML()}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
   window.OTBCommunity?.mount(l.id);
   window.OTBNotes?.mount(l.id);
 }

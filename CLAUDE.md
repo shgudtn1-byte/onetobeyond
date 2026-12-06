@@ -16,3 +16,4 @@
 - 비밀값(접속 코드, service_role 키, Resend 키, Google client secret)은 절대 커밋하지 않습니다. `config.js`의 publishable key는 공개용이라 괜찮습니다.
 - 인계 시점의 zip은 사이트에 올라간 버전보다 조금 더 새로웠습니다 (`render.js`의 data:image 허용, `community.js`의 Google 로그인 준비 확인). 다음 배포 때 이 변경도 함께 올라갑니다.
 - 한 줄 마음 (2026-12): 편지 아래 방문자가 로그인 없이 이름+한 줄(120자)을 남기고 모두가 읽음. 표 `letter_notes`, 방문자는 `add_letter_note()` RPC로만 씀(길이 검사·도배 방지). 공개 화면 `site/notes.js`(표가 없거나 실패하면 조용히 숨김), 관리자 탭 ‘한 줄 마음’에서 답글·하트·숨기기·삭제. SQL은 `supabase/2026-12-letter-notes.sql`(schema.sql에도 포함) — Supabase SQL Editor에서 실행해야 켜짐.
+- 마음 나눔(Google 로그인, community.js)은 2026-12-06 사용자 요청으로 꺼짐: 공개 화면 섹션·메뉴·관리자 탭 제거, index.html에서 스크립트 빼기. 파일과 DB의 posts 표는 그대로 남겨 둠. 방문자 글은 ‘한 줄 마음’ 하나로 통일.
