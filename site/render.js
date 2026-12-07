@@ -24,7 +24,10 @@
     if (!size && el.tagName === 'FONT' && el.getAttribute('size')) size = FONT_SIZE[el.getAttribute('size')] || '';
     if (size === 'x-small') size = 'small';
     if (size === 'xx-large' || size === 'xxx-large') size = 'x-large';
-    if (SIZE_OK.has(size)) out.push('size:' + size);
+    const px = /^(\d{1,2}(?:\.\d+)?)px$/.exec(size);
+    if (px && +px[1] >= 10 && +px[1] <= 48) out.push('font-size:' + Math.round(+px[1]) + 'px');
+    else if (SIZE_OK.has(size)) out.push('size:' + size);
+    if (st.fontStyle === 'italic') out.push('font-style:italic');
     if (st.fontWeight === 'bold' || Number(st.fontWeight) >= 600) out.push('font-weight:700');
     if ((st.textDecoration || st.textDecorationLine || '').includes('underline')) out.push('text-decoration:underline');
     return out.join(';');
@@ -119,9 +122,17 @@
 
   // ---------- 줄 간격 (편지마다 data.spacing) ----------
   // lh = 줄과 줄 사이, gap = 엔터로 나눈 문단 사이
-  const SPACING = { tight: { label: '좁게', lh: 1.6, gap: 8 }, normal: { label: '보통', lh: 1.75, gap: 14 }, loose: { label: '넓게', lh: 1.95, gap: 24 } };
-  const spacingOf = l => (l && SPACING[l.spacing]) ? l.spacing : 'normal';
-  const spacingStyle = l => { const s = SPACING[spacingOf(l)]; return `--lh:${s.lh};--pgap:${s.gap}px`; };
+  // 숫자(줄 높이 배수)로 고름. 문단 사이(엔터)는 줄 간격에 맞춰 자동으로 정함.
+  const SPACING = ['1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.75', '1.8', '1.9', '2.0', '2.2'];
+  const DEFAULT_SPACING = '1.75';
+  const LEGACY_SPACING = { tight: '1.6', normal: '1.75', loose: '1.95' };
+  const spacingOf = l => {
+    let v = l && l.spacing != null ? String(l.spacing) : '';
+    v = LEGACY_SPACING[v] || v;
+    const n = Number(v);
+    return n >= 1 && n <= 3 ? String(n === Math.round(n) ? n.toFixed(1) : n) : DEFAULT_SPACING;
+  };
+  const spacingStyle = l => { const lh = Number(spacingOf(l)); return `--lh:${lh};--pgap:${Math.max(0, Math.round((lh - 1) * 18))}px`; };
 
   const safeUrl = u => /^(https:\/\/|\/(?!\/)|data:image\/(jpeg|png|webp|gif);base64,)/.test(String(u || '')) ? String(u) : '';
 
@@ -160,5 +171,5 @@ ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt
     return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => `<article class="prayer-card"><span class="prayer-number">${pad(i + 1)}</span><h3>${a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`).join('')}</div><p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
   }
 
-  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf, SPACING, spacingOf, spacingStyle };
+  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf, SPACING, DEFAULT_SPACING, spacingOf, spacingStyle };
 })();

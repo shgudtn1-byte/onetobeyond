@@ -154,14 +154,16 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
   // --- field helpers
   const field = (k, label, v, extra = '') => `<label class="form-label" for="f-${k}">${label}</label><input id="f-${k}" data-k="${k}" value="${esc(v)}" ${extra}>`;
   const area = (k, label, v, rows = 3, extra = '') => `<label class="form-label" for="f-${k}">${label}</label><textarea id="f-${k}" data-k="${k}" rows="${rows}" ${extra}>${esc(v)}</textarea>`;
+  const FONT_PX = [12, 14, 16, 18, 20, 22, 24, 28, 32, 36];
+  const spacingOptions = (cur, prefix = '') => { const v = R.spacingOf({ spacing: cur }); const list = R.SPACING.includes(v) ? R.SPACING : [...R.SPACING, v].sort((a, b) => a - b); return list.map(n => `<option value="${n}" ${n === v ? 'selected' : ''}>${prefix}${n}${n === R.DEFAULT_SPACING ? ' (기본)' : ''}</option>`).join(''); };
   function rich(k, label, html) {
     return `<label class="form-label">${label}</label><div class="rt-bar" role="toolbar" aria-label="글 서식">
-<button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button>
-<select data-cmd="size" aria-label="글자 크기"><option value="">크기</option><option value="2">작게</option><option value="3">보통</option><option value="5">크게</option><option value="6">아주 크게</option></select>
+<button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-cmd="italic" aria-label="기울임"><i>I</i></button>
+<select data-cmd="size" aria-label="글자 크기"><option value="">크기</option>${FONT_PX.map(n => `<option value="${n}">${n}</option>`).join('')}</select>
 <span class="sep"></span>${COLORS.map(([n, c]) => `<button type="button" class="sw" data-cmd="color" data-v="${c}" style="background:${c}" aria-label="글자색 ${n}"></button>`).join('')}<span class="sep"></span>
 <button type="button" data-cmd="outdent" aria-label="내어쓰기">⇤</button><button type="button" data-cmd="indent" aria-label="들여쓰기">⇥</button>
 <button type="button" data-cmd="align" data-v="left" aria-label="왼쪽 정렬">≡←</button><button type="button" data-cmd="align" data-v="center" aria-label="가운데 정렬">≡</button><button type="button" data-cmd="align" data-v="right" aria-label="오른쪽 정렬">→≡</button>
-<span class="sep"></span><select data-spacing aria-label="줄 간격 (편지 전체)">${Object.entries(R.SPACING).map(([sk, sv]) => `<option value="${sk}" ${R.spacingOf(S.E && S.E.data) === sk ? 'selected' : ''}>줄 간격 ${esc(sv.label)}</option>`).join('')}</select>
+<span class="sep"></span><select data-spacing aria-label="줄 간격 (편지 전체)">${spacingOptions(S.E && S.E.data && S.E.data.spacing, '줄 간격 ')}</select>
 </div><div class="rt prose rich" contenteditable="true" data-rich="${k}" role="textbox" aria-multiline="true" aria-label="${esc(label)}">${R.sanitize(html) || '<p><br></p>'}</div>`;
   }
   function singlePhoto(k, label, url, help) {
@@ -191,7 +193,7 @@ ${E.restore ? `<div class="banner">이 기기에 저장되지 않은 수정본�
 <form id="ed" novalidate onsubmit="return false" style="${R.spacingStyle(d)}">
 <div class="two"><div>${field('issue', '소식지 번호', d.issue, 'type="number" min="1" inputmode="numeric"')}</div><div>${field('date', '날짜', d.date, 'type="date"')}</div></div>
 <label class="form-label" for="f-theme">디자인</label><select id="f-theme" data-k="theme">${Object.entries(R.THEMES).map(([k, v]) => `<option value="${k}" ${d.theme === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><p class="help">이 편지만 이 디자인으로 보여요. 지난 편지는 각자 고른 디자인 그대로 남아요.</p>
-<label class="form-label" for="f-spacing">줄 간격</label><select id="f-spacing" data-k="spacing">${Object.entries(R.SPACING).map(([k, v]) => `<option value="${k}" ${d.spacing === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select><p class="help">본문의 줄 사이와 문단(엔터) 사이 간격이에요. 엔터 대신 <b>Shift + 엔터</b>를 누르면 문단을 나누지 않고 바로 다음 줄로 넘어가요.</p>
+<label class="form-label" for="f-spacing">줄 간격</label><select id="f-spacing" data-k="spacing">${spacingOptions(d.spacing)}</select><p class="help">본문의 줄 사이와 문단(엔터) 사이 간격이에요. 엔터 대신 <b>Shift + 엔터</b>를 누르면 문단을 나누지 않고 바로 다음 줄로 넘어가요.</p>
 ${area('title', '제목 · 줄바꿈 가능', d.title, 2)}
 ${area('subtitle', '소제목', d.subtitle, 2)}
 ${singlePhoto('cover', '대표 사진 (첫 화면)', d.cover)}
@@ -419,8 +421,15 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
     const bar = btn.closest('.rt-bar'), ed = editorFor(bar), cmd = btn.dataset.cmd, v = btn.dataset.v || btn.value;
     restoreSel(ed);
     try { document.execCommand('styleWithCSS', false, false); } catch {}
-    if (cmd === 'bold' || cmd === 'underline') document.execCommand(cmd);
-    else if (cmd === 'size') { if (v) document.execCommand('fontSize', false, v); btn.value = ''; }
+    if (cmd === 'bold' || cmd === 'underline' || cmd === 'italic') document.execCommand(cmd);
+    else if (cmd === 'size') {
+      // 숫자(px) 크기: 임시로 font size=7을 씌운 뒤 span style="font-size:Npx"로 바꿈
+      if (v) {
+        document.execCommand('fontSize', false, '7');
+        ed.querySelectorAll('font[size="7"]').forEach(f => { const sp = document.createElement('span'); sp.style.fontSize = v + 'px'; while (f.firstChild) sp.appendChild(f.firstChild); f.replaceWith(sp); sp.querySelectorAll('span').forEach(inner => { inner.style.fontSize = ''; }); });
+      }
+      btn.value = '';
+    }
     else if (cmd === 'color') document.execCommand('foreColor', false, v);
     else if (cmd === 'align') blocksInSelection(ed).forEach(b => { b.style.textAlign = v === 'left' ? '' : v; });
     else if (cmd === 'indent' || cmd === 'outdent') blocksInSelection(ed).forEach(b => { const cur = parseFloat(b.style.marginLeft) || 0; const n = Math.max(0, Math.min(6, cur + (cmd === 'indent' ? 1.5 : -1.5))); b.style.marginLeft = n ? n + 'em' : ''; });
