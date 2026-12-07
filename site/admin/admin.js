@@ -59,7 +59,8 @@
 
   // ============================================================ shell
   function shell(inner, tab) {
-    const tabs = [['letters', '소식지'], ['contacts', '주소록'], ['send', '알림 발송'], ['notes', '한 줄 마음'], ['settings', '설정']];
+    // 주소록·알림 발송 tabs hidden on 2026-12-07 (user request); their pages and data are kept (#contacts, #send).
+    const tabs = [['letters', '소식지'], ['notes', '한 줄 마음'], ['settings', '설정']];
     return `<header class="adm-header"><div class="row"><a class="brand" href="/" target="_blank" rel="noopener"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>관리자</small></span></a><span class="spacer"></span><a class="btn secondary compact" href="/" target="_blank" rel="noopener">사이트 보기 ↗</a></div>
 <nav class="adm-tabs" aria-label="관리 메뉴">${tabs.map(([k, v]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}">${v}</a>`).join('')}</nav></header>
 <main class="adm adm-wrap">${inner}</main>`;
