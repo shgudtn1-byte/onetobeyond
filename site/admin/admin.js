@@ -750,6 +750,22 @@ ${S.admins.map(e => `<div class="contact"><div class="c-main"><b>${esc(e)}</b>${
     e.preventDefault();
     ({ login: () => login(e.target), contact: () => saveContact(e.target), group: () => { addGroup(e.target); }, 'admin-add': () => addAdmin(e.target), 'note-reply': () => replyNote(e.target), 'code-change': () => changeCode(e.target) }[f] || (() => {}))();
   });
+  // 글쓰기 칸에서 Tab = 한글(HWP)처럼 커서 자리에 들여쓰기 공간(빈칸 4개), Shift+Tab = 바로 앞의 들여쓰기 공간 지우기
+  const TAB_SPACES = '\u00a0\u00a0\u00a0\u00a0';
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || e.isComposing || e.altKey || e.metaKey || e.ctrlKey) return;
+    const ed = e.target.closest && e.target.closest('.rt[contenteditable="true"]');
+    if (!ed) return;
+    e.preventDefault();
+    if (!e.shiftKey) { document.execCommand('insertText', false, TAB_SPACES); markDirty(); return; }
+    const sel = getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed) return;
+    const node = sel.anchorNode, off = sel.anchorOffset;
+    if (!node || node.nodeType !== 3) return;
+    let n = 0;
+    while (n < 4 && off - n > 0 && /[\u00a0 \t]/.test(node.data[off - n - 1])) n++;
+    if (n) { const r = document.createRange(); r.setStart(node, off - n); r.setEnd(node, off); sel.removeAllRanges(); sel.addRange(r); document.execCommand('delete'); markDirty(); }
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('.preview-shell')) closePreview(); else $('#modal-root').innerHTML = ''; } if ((e.metaKey || e.ctrlKey) && e.key === 's' && S.E) { e.preventDefault(); saveDraft(); } });
 
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
