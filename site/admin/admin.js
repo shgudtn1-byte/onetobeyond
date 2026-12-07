@@ -265,7 +265,8 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
   function setPath(obj, path, val) { const ks = path.split('.'); let o = obj; for (let i = 0; i < ks.length - 1; i++) o = o[/^\d+$/.test(ks[i]) ? Number(ks[i]) : ks[i]]; o[ks.at(-1)] = val; }
   function readForm() {
     const E = S.E; if (!E || !$('#ed')) return;
-    $$('#ed [data-k]').forEach(el => setPath(E.data, el.dataset.k, el.dataset.k === 'issue' ? Number(el.value) || 1 : el.value));
+    // 입력 칸만 읽어요. data-k가 붙은 버튼(사진 ‘빼기’, ‘이 소식지 사진에서 고르기’)의 빈 value가 대표·옆 사진을 지우던 문제 (2026-12-07)
+    $$('#ed input[data-k], #ed select[data-k], #ed textarea[data-k]').forEach(el => setPath(E.data, el.dataset.k, el.dataset.k === 'issue' ? Number(el.value) || 1 : el.value));
     $$('#ed [data-rich]').forEach(el => setPath(E.data, el.dataset.rich, R.sanitize(el.innerHTML)));
   }
   function getList(path) { return path.split('.').reduce((o, k) => o[/^\d+$/.test(k) ? Number(k) : k], S.E.data); }
