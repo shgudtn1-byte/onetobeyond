@@ -161,6 +161,7 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
 <span class="sep"></span>${COLORS.map(([n, c]) => `<button type="button" class="sw" data-cmd="color" data-v="${c}" style="background:${c}" aria-label="글자색 ${n}"></button>`).join('')}<span class="sep"></span>
 <button type="button" data-cmd="outdent" aria-label="내어쓰기">⇤</button><button type="button" data-cmd="indent" aria-label="들여쓰기">⇥</button>
 <button type="button" data-cmd="align" data-v="left" aria-label="왼쪽 정렬">≡←</button><button type="button" data-cmd="align" data-v="center" aria-label="가운데 정렬">≡</button><button type="button" data-cmd="align" data-v="right" aria-label="오른쪽 정렬">→≡</button>
+<span class="sep"></span><select data-spacing aria-label="줄 간격 (편지 전체)">${Object.entries(R.SPACING).map(([sk, sv]) => `<option value="${sk}" ${R.spacingOf(S.E && S.E.data) === sk ? 'selected' : ''}>줄 간격 ${esc(sv.label)}</option>`).join('')}</select>
 </div><div class="rt prose rich" contenteditable="true" data-rich="${k}" role="textbox" aria-multiline="true" aria-label="${esc(label)}">${R.sanitize(html) || '<p><br></p>'}</div>`;
   }
   function singlePhoto(k, label, url, help) {
@@ -405,6 +406,15 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
     if (!blocks.length) { let n = r.startContainer; while (n && n.parentNode !== ed) n = n.parentNode; if (n && n.nodeType === 1) blocks.push(n); }
     return blocks;
   }
+  // 줄 간격: 맨 위 '줄 간격'과 글쓰기 칸 도구 막대의 선택 상자를 함께 맞춤 (편지 전체에 적용)
+  function setSpacing(v) {
+    const ed = document.getElementById('ed');
+    if (ed) ed.style.cssText = R.spacingStyle({ spacing: v });
+    const top = document.getElementById('f-spacing');
+    if (top) top.value = v;
+    document.querySelectorAll('select[data-spacing]').forEach(s => { s.value = v; });
+  }
+
   function runCmd(btn) {
     const bar = btn.closest('.rt-bar'), ed = editorFor(bar), cmd = btn.dataset.cmd, v = btn.dataset.v || btn.value;
     restoreSel(ed);
@@ -704,7 +714,7 @@ ${S.admins.map(e => `<div class="contact"><div class="c-main"><b>${esc(e)}</b>${
     const t = e.target;
     if (t.closest && t.closest('#ed')) {
       markDirty();
-      if (t.dataset.k === 'spacing') { const ed = document.getElementById('ed'); if (ed) ed.style.cssText = R.spacingStyle({ spacing: t.value }); }
+      if (t.dataset.k === 'spacing') setSpacing(t.value);
       if (t.dataset.k === 'youtube.url') { const id = R.youtubeId(t.value), box = $('#yt-prev'); if (box) box.innerHTML = id ? `<img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="영상 미리보기"><a class="btn secondary small" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">영상 열기 ↗</a>` : '<p class="help">YouTube 링크를 확인해 주세요.</p>'; }
       return;
     }
@@ -717,6 +727,7 @@ ${S.admins.map(e => `<div class="contact"><div class="c-main"><b>${esc(e)}</b>${
     const t = e.target;
     if (t.dataset?.upload) { uploadFiles(t).finally(() => { t.value = ''; }); return; }
     if (t.dataset?.import) { importDraft(t).finally(() => { t.value = ''; }); return; }
+    if (t.matches('select[data-spacing]')) { setSpacing(t.value); markDirty(); return; }
     if (t.matches('.rt-bar select[data-cmd]')) return runCmd(t);
     const k = t.dataset?.aChange;
     if (k === 'send-letter') { S.send.letterId = t.value; S.send.subject = defaultSubject(); paintSend(); }

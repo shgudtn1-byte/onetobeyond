@@ -21,3 +21,4 @@
 - 짧은 영상 (2026-12): 관리자 ‘영상’ 칸의 ‘＋ 휴대폰 영상 올리기’(편지 data.videos → ‘일상에 스며든 은혜’에 표시)와, 이야기 사진 칸·갤러리의 같은 버튼. 항목은 {url, caption, kind:'video'}이고 render.js의 videoTag로 <video> 표시(#t=0.1로 첫 장면). 저장소 media 버킷은 50MB·video/mp4·quicktime·webm 허용 — `supabase/2026-12-videos.sql`. CSP에 media-src 추가. 아이폰 HEVC(.mov)는 일부 안드로이드/윈도 크롬에서 안 나올 수 있음.
 - 관리자 메뉴는 소식지 · 마음 남기기(구 한 줄 마음) · 설정만 (2026-12-07). 주소록·알림 발송 탭은 숨김, 페이지(#contacts, #send)와 데이터는 남겨 둠.
 - 줄 간격 (2026-12-07): 편지마다 data.spacing = tight/normal/loose(좁게·보통·넓게, 기본 보통). render.js의 SPACING/spacingStyle이 #letter에 --lh(줄 사이)·--pgap(엔터 문단 사이) 변수를 붙이고, theme.css 맨 아래 규칙이 적용. 관리자 ‘디자인’ 아래 ‘줄 간격’에서 고름(편집 칸에도 바로 반영). 예전 기본(1.9 / 22px)보다 조금 좁힘.
+- 캐시: index.html·admin/index.html의 css/js 주소에 ?v=날짜 를 붙임. 화면 코드를 바꾸면 이 값을 새 날짜로 올리세요 (안 그러면 휴대폰·홈 화면 앱이 옛 파일을 씀). 줄 간격은 글쓰기 칸 도구 막대에도 ‘줄 간격’ 선택 상자가 있고 맨 위 것과 함께 맞춰짐.
