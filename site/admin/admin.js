@@ -9,6 +9,7 @@
   const LOGIN_EMAIL = cfg.adminLoginEmail || 'admin@onetobeyond.org';
   const SITE = 'https://onetobeyond.org';
   const DEFAULT_YT = { url: 'https://www.youtube.com/watch?v=Ie07qxjnmGI', title: '무명', description: '선교가는 가정을 위해 만들어 준 찬양입니다.\n여러분과 함께 나누고 싶습니다.' };
+  const AUDIO_MAX_MB = 20; // 배경음악 파일 하나 최대 크기
   const VIDEO_MAX_MB = 50; // Supabase 무료 요금제의 파일 하나 최대 크기
   const COLORS = [['기본', '#343733'], ['웜그레이', '#8b7d6b'], ['회색', '#6f746c'], ['오렌지', '#ff7900'], ['그린', '#009e60']];
 
@@ -126,7 +127,7 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
   }
   function normalize(d) {
     d.sections = (d.sections || []).map(s => ({ title: s.title || '', html: s.html ?? R.textToHtml((s.paragraphs || []).join('\n\n')), photos: s.photos || [] }));
-    d.prayers = d.prayers || []; d.gallery = d.gallery || []; d.videos = d.videos || []; d.youtube = d.youtube || { url: '', title: '', description: '' };
+    d.prayers = d.prayers || []; d.gallery = d.gallery || []; d.videos = d.videos || []; d.bgm = { url: (d.bgm && d.bgm.url) || '', title: (d.bgm && d.bgm.title) || '' }; d.youtube = d.youtube || { url: '', title: '', description: '' };
     d.intro = /<p[\s>]/.test(d.intro || '') ? d.intro : R.textToHtml(d.intro);
     d.theme = R.themeOf(d);
     d.spacing = R.spacingOf(d);
@@ -172,6 +173,28 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
 <div class="row-actions">${videoOnly ? '' : `<span class="btn secondary small upload-btn">＋ 사진 여러 장 올리기<input type="file" accept="image/*" multiple data-upload="${base}" aria-label="사진 올리기"></span>`}<span class="btn ${videoOnly ? '' : 'secondary '}small upload-btn">＋ 휴대폰 영상 올리기<input type="file" accept="video/*" data-upload="${base}" data-video="1" aria-label="영상 올리기"></span></div>
 <p class="help">영상은 한 번에 한 개, ${VIDEO_MAX_MB}MB까지예요. 1분 안쪽의 짧은 영상을 추천해요.</p>`;
   }
+  function bgmField(bgm) {
+    const u = R.safeUrl(bgm && bgm.url);
+    return `<label class="form-label">배경음악 (BGM)</label><div class="bgm-box">${u ? `<audio src="${esc(u)}" controls preload="none"></audio><input data-k="bgm.title" value="${esc(bgm.title)}" placeholder="곡 제목 (선택)" aria-label="곡 제목">` : '<p class="help" style="margin:0">아직 음악이 없어요.</p>'}<div class="row-actions" style="margin:0"><span class="btn secondary small upload-btn">${u ? '다른 음악으로 바꾸기' : '＋ 음악 올리기 (mp3)'}<input type="file" accept="audio/*,.mp3,.m4a" data-upload="bgm" data-audio="1" aria-label="배경음악 올리기"></span>${u ? '<button type="button" class="btn danger small" data-a="clear-bgm">빼기</button>' : ''}</div></div>
+<p class="help">방문자가 편지를 열고 화면을 처음 누르면 음악이 시작돼요. 화면 구석의 ‘음악 끄기’ 버튼으로 언제든 끌 수 있고, 편지 속 영상을 틀면 음악은 멈춰요. mp3, ${AUDIO_MAX_MB}MB까지. 저작권 걱정 없는 곡(직접 녹음·무료 음원)을 써 주세요.</p>`;
+  }
+  async function uploadAudio(input) {
+    const f = input.files[0];
+    if (!f) return;
+    const ext = (f.name.match(/\.(mp3|m4a|aac)$/i) || [])[1]?.toLowerCase() || (/mpeg/.test(f.type) ? 'mp3' : /aac/.test(f.type) ? 'aac' : /mp4|m4a/.test(f.type) ? 'm4a' : '');
+    if (!ext) return toast('mp3 음악 파일을 골라 주세요.');
+    if (f.size > AUDIO_MAX_MB * 1024 * 1024) return toast(`음악 파일이 너무 커요 (${Math.round(f.size / 1048576)}MB). ${AUDIO_MAX_MB}MB 안쪽 파일로 올려 주세요.`, 7000);
+    readForm();
+    const blob = new Blob([f], { type: { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac' }[ext] });
+    toast('음악 올리는 중…', 600000);
+    try {
+      const url = await sb.upload('media', `${S.E.id}/bgm-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`, blob);
+      restructure(d => { d.bgm = { url, title: d.bgm.title || f.name.replace(/\.[^.]+$/, '') }; });
+      toast('음악을 올렸어요. 저장을 잊지 마세요.');
+    } catch (e) {
+      toast(/mime|type|size|large|413/i.test(errText(e)) ? '음악 파일을 받을 준비가 아직 안 됐어요. Supabase에서 음악 허용 SQL을 실행해 주세요.' : `음악을 올리지 못했어요: ${errText(e)}`, 8000);
+    }
+  }
   function pickables() {
     const d = S.E.data, set = new Set();
     [d.cover, d.sidePhoto, ...d.gallery.filter(g => g.kind !== 'video').map(g => g.url), ...d.sections.flatMap(s => s.photos.filter(p => p.kind !== 'video').map(p => p.url))].forEach(u => R.safeUrl(u) && set.add(u));
@@ -191,6 +214,7 @@ ${E.restore ? `<div class="banner">이 기기에 저장되지 않은 수정본�
 <div class="two"><div>${field('issue', '소식지 번호', d.issue, 'type="number" min="1" inputmode="numeric"')}</div><div>${field('date', '날짜', d.date, 'type="date"')}</div></div>
 <label class="form-label" for="f-theme">디자인</label><select id="f-theme" data-k="theme">${Object.entries(R.THEMES).map(([k, v]) => `<option value="${k}" ${d.theme === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><p class="help">이 편지만 이 디자인으로 보여요. 지난 편지는 각자 고른 디자인 그대로 남아요.</p>
 <label class="form-label" for="f-spacing">줄 간격</label><select id="f-spacing" data-k="spacing">${spacingOptions(d.spacing)}</select><p class="help">본문의 줄 사이와 문단(엔터) 사이 간격이에요. 엔터 대신 <b>Shift + 엔터</b>를 누르면 문단을 나누지 않고 바로 다음 줄로 넘어가요.</p>
+${bgmField(d.bgm)}
 ${area('title', '제목 · 줄바꿈 가능', d.title, 2)}
 ${area('subtitle', '소제목', d.subtitle, 2)}
 ${singlePhoto('cover', '대표 사진 (첫 화면)', d.cover)}
@@ -360,6 +384,7 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
     }
   }
   async function uploadFiles(input) {
+    if (input.dataset.audio) return uploadAudio(input);
     if (input.dataset.video) return uploadVideo(input);
     const target = input.dataset.upload, files = [...input.files];
     if (!files.length) return;
@@ -698,6 +723,7 @@ ${S.admins.map(e => `<div class="contact"><div class="c-main"><b>${esc(e)}</b>${
       'ph-move': () => restructure(() => { const L = getList(b.dataset.b), i = Number(b.dataset.j), j = i + Number(b.dataset.d); if (j >= 0 && j < L.length) [L[i], L[j]] = [L[j], L[i]]; }),
       pick: () => pickPhoto(b.dataset.k), picked: () => { $('#modal-root').innerHTML = ''; restructure(d => { d[b.dataset.k] = b.dataset.u; }); },
       'clear-photo': () => restructure(d => { d[b.dataset.k] = ''; }),
+      'clear-bgm': () => restructure(d => { d.bgm = { url: '', title: '' }; }),
       'yt-default': () => restructure(d => { d.youtube = clone(DEFAULT_YT); }),
       export: exportDraft,
       'contact-new': () => { S.contactEdit = { name: '', email: '', note: '', groups: [] }; paintContacts(); $('#c-n')?.focus(); },

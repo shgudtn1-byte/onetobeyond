@@ -72,6 +72,7 @@ ${R.prayersHTML(l, ctx)}
 <div class="wrap"><div id="notes-root"></div>${archiveHTML(ordered, l)}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
   window.OTBCommunity?.mount(l.id);
   window.OTBNotes?.mount(l.id);
+  window.OTBBgm?.set(l);
 }
 
 function modal(html, label) {

@@ -169,7 +169,7 @@ grant execute on function public.subscribe(text, text) to anon, authenticated;
 -- Photo storage: public read, admin upload
 -- ============================================================
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('media', 'media', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm'])
+values ('media', 'media', true, 52428800, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm', 'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac'])
 on conflict (id) do nothing;
 
 drop policy if exists "media public read" on storage.objects;

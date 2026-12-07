@@ -206,3 +206,17 @@ body{letter-spacing:-.01em}
 /* ───────── 줄 간격 (편지마다: 관리자 ‘줄 간격’ 좁게·보통·넓게) ───────── */
 .reading .prose,#ed .rt.prose{line-height:var(--lh,1.75)}
 .reading .prose p,#ed .rt.prose p{margin-bottom:var(--pgap,14px)}
+
+/* ───────── 배경음악 버튼 (bgm.js) ───────── */
+.bgm-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.92);color:#1d2b2a;font-family:inherit;font-size:14px;font-weight:600;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}
+.bgm-btn:hover{background:#fff}
+.bgm-btn:focus-visible{outline:3px solid #2f8f83;outline-offset:2px}
+.bgm-btn.on{background:#1d2b2a;color:#fff;border-color:transparent}
+.bgm-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.bgm-eq i{display:block;width:3px;height:100%;background:currentColor;border-radius:1px;animation:bgm-eq 1s ease-in-out infinite}
+.bgm-eq i:nth-child(2){animation-delay:-.4s}
+.bgm-eq i:nth-child(3){animation-delay:-.7s}
+@keyframes bgm-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.bgm-eq i{animation:none}}
+[data-theme="bonjour"] .bgm-btn.on{background:#a8e073;color:#1a1a1a}
+@media print{.bgm-btn{display:none}}

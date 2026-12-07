@@ -24,3 +24,4 @@
 - 캐시: index.html·admin/index.html의 css/js 주소에 ?v=날짜 를 붙임. 화면 코드를 바꾸면 이 값을 새 날짜로 올리세요 (안 그러면 휴대폰·홈 화면 앱이 옛 파일을 씀). 줄 간격은 글쓰기 칸 도구 막대에도 ‘줄 간격’ 선택 상자가 있고 맨 위 것과 함께 맞춰짐.
 - 글쓰기 칸 도구 막대: B · U · I(기울임, <em>) · 크기(숫자 px 12~36 → <span style="font-size:Npx">, sanitize는 10~48px만 허용) · 색 · 줄 간격 · 정렬(선택 상자 하나에 왼쪽·가운데·오른쪽). 들여쓰기 버튼은 2026-12-07 요청으로 뺌.
 - 글쓰기 칸에서 Tab = 커서 자리에 빈칸 4개(&nbsp;) 넣기(한글 프로그램식 들여쓰기), Shift+Tab = 바로 앞 빈칸 지우기. 공개 화면은 pre-line이라 &nbsp;가 그대로 보임.
+- 배경음악 (2026-12-07): 편지 data.bgm = {url, title}. 공개 화면 site/bgm.js — 브라우저 자동재생 제한 때문에 방문자가 화면을 처음 누를 때 시작(pointerup/touchend/keydown), 오른쪽 아래 ‘음악 끄기/켜기’ 버튼, 끈 선택은 localStorage 'onetobeyond-bgm-off'에 기억, 영상 재생 시 멈춤, 탭을 떠나면 멈췄다 돌아오면 이어서. 관리자 ‘줄 간격’ 아래 ‘배경음악 (BGM)’에서 mp3/m4a(20MB) 올리기. media 버킷 audio 허용 SQL: supabase/2026-12-bgm.sql.

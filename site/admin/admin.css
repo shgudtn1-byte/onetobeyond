@@ -97,3 +97,7 @@
 .photo-item{position:relative}
 .photo-item video{display:block;width:100%;height:110px;object-fit:cover;background:#000}
 .photo-item .vbadge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
+
+/* 배경음악 칸 */
+.bgm-box{display:grid;gap:10px;padding:14px;border:1px solid var(--line,#e6e2da);border-radius:12px;background:#fff}
+.bgm-box audio{width:100%}
