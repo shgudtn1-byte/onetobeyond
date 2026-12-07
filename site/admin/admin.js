@@ -160,7 +160,7 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
     return `<label class="form-label">${label}</label><div class="rt-bar" role="toolbar" aria-label="글 서식">
 <button type="button" data-cmd="bold" aria-label="굵게"><b>B</b></button><button type="button" data-cmd="underline" aria-label="밑줄"><u>U</u></button><button type="button" data-cmd="italic" aria-label="기울임"><i>I</i></button>
 <select data-cmd="size" aria-label="글자 크기"><option value="">크기</option>${FONT_PX.map(n => `<option value="${n}">${n}</option>`).join('')}</select>
-<span class="sep"></span>${COLORS.map(([n, c]) => `<button type="button" class="sw" data-cmd="color" data-v="${c}" style="background:${c}" aria-label="글자색 ${n}"></button>`).join('')}<span class="sep"></span><select data-spacing aria-label="줄 간격 (편지 전체)">${spacingOptions(S.E && S.E.data && S.E.data.spacing, '줄 간격 ')}</select>
+<span class="sep"></span>${COLORS.map(([n, c]) => `<button type="button" class="sw" data-cmd="color" data-v="${c}" style="background:${c}" aria-label="글자색 ${n}"></button>`).join('')}<span class="sep"></span><select data-cmd="align" aria-label="정렬"><option value="">정렬</option><option value="left">왼쪽 정렬</option><option value="center">가운데 정렬</option><option value="right">오른쪽 정렬</option></select><select data-spacing aria-label="줄 간격 (편지 전체)">${spacingOptions(S.E && S.E.data && S.E.data.spacing, '줄 간격 ')}</select>
 </div><div class="rt prose rich" contenteditable="true" data-rich="${k}" role="textbox" aria-multiline="true" aria-label="${esc(label)}">${R.sanitize(html) || '<p><br></p>'}</div>`;
   }
   function singlePhoto(k, label, url, help) {
@@ -428,7 +428,7 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
       btn.value = '';
     }
     else if (cmd === 'color') document.execCommand('foreColor', false, v);
-    else if (cmd === 'align') blocksInSelection(ed).forEach(b => { b.style.textAlign = v === 'left' ? '' : v; });
+    else if (cmd === 'align') { if (v) blocksInSelection(ed).forEach(b => { b.style.textAlign = v === 'left' ? '' : v; }); if (btn.tagName === 'SELECT') btn.value = ''; }
     else if (cmd === 'indent' || cmd === 'outdent') blocksInSelection(ed).forEach(b => { const cur = parseFloat(b.style.marginLeft) || 0; const n = Math.max(0, Math.min(6, cur + (cmd === 'indent' ? 1.5 : -1.5))); b.style.marginLeft = n ? n + 'em' : ''; });
     markDirty();
   }
