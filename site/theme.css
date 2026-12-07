@@ -202,3 +202,7 @@ body{letter-spacing:-.01em}
 @media(max-width:600px){.gallery-video video{aspect-ratio:1.45}}
 .video-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-top:24px}
 .video-list .story-photo{margin:0}
+
+/* ───────── 줄 간격 (편지마다: 관리자 ‘줄 간격’ 좁게·보통·넓게) ───────── */
+.reading .prose,#ed .rt.prose{line-height:var(--lh,1.75)}
+.reading .prose p,#ed .rt.prose p{margin-bottom:var(--pgap,14px)}

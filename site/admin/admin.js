@@ -129,6 +129,7 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
     d.prayers = d.prayers || []; d.gallery = d.gallery || []; d.videos = d.videos || []; d.youtube = d.youtube || { url: '', title: '', description: '' };
     d.intro = /<p[\s>]/.test(d.intro || '') ? d.intro : R.textToHtml(d.intro);
     d.theme = R.themeOf(d);
+    d.spacing = R.spacingOf(d);
     return d;
   }
   const localKey = id => 'otb-admin-local-' + id;
@@ -186,9 +187,10 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
 <h1>${E.isNew ? '새 소식지' : '소식지 편집'}</h1>
 <p class="lead">${pub ? '공개된 소식지예요. ‘임시 저장’은 사이트에 반영되지 않고, ‘공개 반영’을 눌러야 방문자 화면이 바뀌어요.' : '아직 공개 전이에요. ‘공개 반영’을 누르기 전에는 방문자에게 보이지 않아요.'}</p>
 ${E.restore ? `<div class="banner">이 기기에 저장되지 않은 수정본이 있어요 (${esc(fmt(new Date(E.restore.at).toISOString()))}).<div class="row-actions"><button class="btn small" data-a="restore">수정본 불러오기</button><button class="btn secondary small" data-a="discard-local">버리기</button></div></div>` : ''}
-<form id="ed" novalidate onsubmit="return false">
+<form id="ed" novalidate onsubmit="return false" style="${R.spacingStyle(d)}">
 <div class="two"><div>${field('issue', '소식지 번호', d.issue, 'type="number" min="1" inputmode="numeric"')}</div><div>${field('date', '날짜', d.date, 'type="date"')}</div></div>
 <label class="form-label" for="f-theme">디자인</label><select id="f-theme" data-k="theme">${Object.entries(R.THEMES).map(([k, v]) => `<option value="${k}" ${d.theme === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><p class="help">이 편지만 이 디자인으로 보여요. 지난 편지는 각자 고른 디자인 그대로 남아요.</p>
+<label class="form-label" for="f-spacing">줄 간격</label><select id="f-spacing" data-k="spacing">${Object.entries(R.SPACING).map(([k, v]) => `<option value="${k}" ${d.spacing === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select><p class="help">본문의 줄 사이와 문단(엔터) 사이 간격이에요. 엔터 대신 <b>Shift + 엔터</b>를 누르면 문단을 나누지 않고 바로 다음 줄로 넘어가요.</p>
 ${area('title', '제목 · 줄바꿈 가능', d.title, 2)}
 ${area('subtitle', '소제목', d.subtitle, 2)}
 ${singlePhoto('cover', '대표 사진 (첫 화면)', d.cover)}
@@ -702,6 +704,7 @@ ${S.admins.map(e => `<div class="contact"><div class="c-main"><b>${esc(e)}</b>${
     const t = e.target;
     if (t.closest && t.closest('#ed')) {
       markDirty();
+      if (t.dataset.k === 'spacing') { const ed = document.getElementById('ed'); if (ed) ed.style.cssText = R.spacingStyle({ spacing: t.value }); }
       if (t.dataset.k === 'youtube.url') { const id = R.youtubeId(t.value), box = $('#yt-prev'); if (box) box.innerHTML = id ? `<img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="영상 미리보기"><a class="btn secondary small" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">영상 열기 ↗</a>` : '<p class="help">YouTube 링크를 확인해 주세요.</p>'; }
       return;
     }

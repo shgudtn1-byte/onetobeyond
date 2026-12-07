@@ -117,6 +117,12 @@
   const LEGACY_THEMES = { 'first-letter': 'bonjour' }; // 디자인을 고르기 전에 공개된 첫 편지
   const themeOf = l => (l && THEMES[l.theme]) ? l.theme : (l && LEGACY_THEMES[l.id]) || DEFAULT_THEME;
 
+  // ---------- 줄 간격 (편지마다 data.spacing) ----------
+  // lh = 줄과 줄 사이, gap = 엔터로 나눈 문단 사이
+  const SPACING = { tight: { label: '좁게', lh: 1.6, gap: 8 }, normal: { label: '보통', lh: 1.75, gap: 14 }, loose: { label: '넓게', lh: 1.95, gap: 24 } };
+  const spacingOf = l => (l && SPACING[l.spacing]) ? l.spacing : 'normal';
+  const spacingStyle = l => { const s = SPACING[spacingOf(l)]; return `--lh:${s.lh};--pgap:${s.gap}px`; };
+
   const safeUrl = u => /^(https:\/\/|\/(?!\/)|data:image\/(jpeg|png|webp|gif);base64,)/.test(String(u || '')) ? String(u) : '';
 
   // ---------- 직접 올린 짧은 영상 ----------
@@ -134,7 +140,7 @@
     const date = String(l.date || '');
     return `
 <section class="hero"><div class="hero-copy"><div class="eyebrow">LETTRE DE PRIÈRE · NO. ${a(pad(l.issue || 1))}</div><h1>${a(l.title)}</h1><p class="hero-sub">${a(l.subtitle)}</p><a class="btn" href="#letter">편지 읽기 ↓</a><p class="hero-date">${a(date.replaceAll('-', '. '))} &nbsp;·&nbsp; ABIDJAN, CÔTE D’IVOIRE</p></div>${safeUrl(l.cover) ? `<figure class="hero-visual" data-action="to-letter" role="link" tabindex="0" aria-label="편지 본문으로"><img src="${a(safeUrl(l.cover))}" alt="소식지 대표 사진"><span class="place">ABIDJAN</span><figcaption>Bonjour,<br>Côte d’Ivoire.</figcaption></figure>` : ''}</section>
-<section id="letter" class="reading"><aside><div class="eyebrow">FROM THE FIELD</div><h2>아비장에서<br>전하는 안부</h2><p>한결같은 마음으로,<br>한 통씩 쌓아가는 이야기.</p><nav class="toc" aria-label="이야기 목차">${sections.map((s, i) => `<a href="#story-${i}"><span>${pad(i + 1)}</span>${a(s.title)}</a>`).join('')}</nav>${side ? `<img loading="lazy" src="${a(side)}" alt="">` : ''}</aside>
+<section id="letter" class="reading" style="${spacingStyle(l)}"><aside><div class="eyebrow">FROM THE FIELD</div><h2>아비장에서<br>전하는 안부</h2><p>한결같은 마음으로,<br>한 통씩 쌓아가는 이야기.</p><nav class="toc" aria-label="이야기 목차">${sections.map((s, i) => `<a href="#story-${i}"><span>${pad(i + 1)}</span>${a(s.title)}</a>`).join('')}</nav>${side ? `<img loading="lazy" src="${a(side)}" alt="">` : ''}</aside>
 <div class="prose rich"><span class="greeting">사랑하는 동역자 여러분께,</span>${sanitize(l.intro)}
 ${sections.map((s, i) => `<article class="story" id="story-${i}"><div class="story-head"><span>${pad(i + 1)}</span><h3>${a(s.title)}</h3></div>${sanitize(s.html)}${(s.photos || []).filter(p => safeUrl(p.url)).map(p => p.kind === 'video'
   ? `<figure class="story-photo story-video">${videoTag(p.url, p.caption)}${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`
@@ -154,5 +160,5 @@ ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt
     return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => `<article class="prayer-card"><span class="prayer-number">${pad(i + 1)}</span><h3>${a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`).join('')}</div><p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
   }
 
-  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf };
+  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf, SPACING, spacingOf, spacingStyle };
 })();
