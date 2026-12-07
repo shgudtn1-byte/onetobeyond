@@ -19,4 +19,4 @@
 - 마음 나눔(Google 로그인, community.js)은 2026-12-06 사용자 요청으로 꺼짐: 공개 화면 섹션·메뉴·관리자 탭 제거, index.html에서 스크립트 빼기. 파일과 DB의 posts 표는 그대로 남겨 둠. 방문자 글은 ‘한 줄 마음’ 하나로 통일.
 - ‘새 소식 받아보기’(이메일 구독) 섹션은 2026-12-07 사용자 요청으로 공개 화면에서 뺌. app.js의 subscribeHTML과 DB의 subscribe() 함수는 남겨 둠.
 - 짧은 영상 (2026-12): 관리자 ‘영상’ 칸의 ‘＋ 휴대폰 영상 올리기’(편지 data.videos → ‘일상에 스며든 은혜’에 표시)와, 이야기 사진 칸·갤러리의 같은 버튼. 항목은 {url, caption, kind:'video'}이고 render.js의 videoTag로 <video> 표시(#t=0.1로 첫 장면). 저장소 media 버킷은 50MB·video/mp4·quicktime·webm 허용 — `supabase/2026-12-videos.sql`. CSP에 media-src 추가. 아이폰 HEVC(.mov)는 일부 안드로이드/윈도 크롬에서 안 나올 수 있음.
-- 관리자 메뉴는 소식지 · 한 줄 마음 · 설정만 (2026-12-07). 주소록·알림 발송 탭은 숨김, 페이지(#contacts, #send)와 데이터는 남겨 둠.
+- 관리자 메뉴는 소식지 · 마음 남기기(구 한 줄 마음) · 설정만 (2026-12-07). 주소록·알림 발송 탭은 숨김, 페이지(#contacts, #send)와 데이터는 남겨 둠.

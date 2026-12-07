@@ -60,7 +60,7 @@
   // ============================================================ shell
   function shell(inner, tab) {
     // 주소록·알림 발송 tabs hidden on 2026-12-07 (user request); their pages and data are kept (#contacts, #send).
-    const tabs = [['letters', '소식지'], ['notes', '한 줄 마음'], ['settings', '설정']];
+    const tabs = [['letters', '소식지'], ['notes', '마음 남기기'], ['settings', '설정']];
     return `<header class="adm-header"><div class="row"><a class="brand" href="/" target="_blank" rel="noopener"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>관리자</small></span></a><span class="spacer"></span><a class="btn secondary compact" href="/" target="_blank" rel="noopener">사이트 보기 ↗</a></div>
 <nav class="adm-tabs" aria-label="관리 메뉴">${tabs.map(([k, v]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}">${v}</a>`).join('')}</nav></header>
 <main class="adm adm-wrap">${inner}</main>`;
@@ -572,7 +572,7 @@ ${S.posts.map(p => `<div class="contact"><div class="c-main"><b>${esc(p.name)}</
     loading('notes');
     try { S.notes = await sb.api('/rest/v1/letter_notes?select=id,letter_id,name,body,reply,replied_at,hearted,hidden,created_at&order=created_at.desc&limit=500') || []; await loadLetters(); }
     catch (e) {
-      if (e && e.status === 404) { root().innerHTML = shell('<h1>한 줄 마음</h1><div class="banner">아직 데이터베이스에 ‘한 줄 마음’ 표가 없어요. Supabase SQL Editor에서 <b>supabase/2026-12-letter-notes.sql</b>을 실행해 주세요.</div>', 'notes'); return; }
+      if (e && e.status === 404) { root().innerHTML = shell('<h1>마음 남기기</h1><div class="banner">아직 데이터베이스에 ‘마음 남기기’ 표가 없어요. Supabase SQL Editor에서 <b>supabase/2026-12-letter-notes.sql</b>을 실행해 주세요.</div>', 'notes'); return; }
       return failed('notes', e);
     }
     paintNotes();
@@ -582,12 +582,12 @@ ${S.posts.map(p => `<div class="contact"><div class="c-main"><b>${esc(p.name)}</
     const ids = [...new Set(S.notes.map(n => n.letter_id))];
     const list = S.noteFilter ? S.notes.filter(n => n.letter_id === S.noteFilter) : S.notes;
     const waiting = S.notes.filter(n => !n.reply && !n.hearted && !n.hidden).length;
-    root().innerHTML = shell(`<h1>한 줄 마음</h1><p class="lead">편지 아래에 방문자들이 남긴 한 줄이에요. 답글과 하트는 사이트에서 모두에게 보여요. <b>숨기기</b>하면 관리자만 볼 수 있어요.${waiting ? ` 아직 답하지 않은 글 <b>${waiting}개</b>.` : ''}</p>
+    root().innerHTML = shell(`<h1>마음 남기기</h1><p class="lead">편지 아래에 방문자들이 남긴 마음이에요. 답글과 하트는 사이트에서 모두에게 보여요. <b>숨기기</b>하면 관리자만 볼 수 있어요.${waiting ? ` 아직 답하지 않은 글 <b>${waiting}개</b>.` : ''}</p>
 ${ids.length > 1 ? `<div class="chips" style="margin-bottom:14px"><button class="chip ${!S.noteFilter ? 'on' : ''}" data-a="note-filter" data-id="">전체</button>${ids.map(id => `<button class="chip ${S.noteFilter === id ? 'on' : ''}" data-a="note-filter" data-id="${esc(id)}">${esc(title(id))}</button>`).join('')}</div>` : ''}
 ${list.map(n => `<div class="contact note-adm${n.hidden ? ' is-hidden' : ''}"><div class="c-main"><b>${esc(n.name)}</b>${n.hidden ? ' <span class="pill warn">숨김</span>' : ''}<div class="em">${esc(title(n.letter_id))} · ${esc(fmt(n.created_at))}</div>
 <div class="note" style="color:var(--ink);font-size:15px;margin-top:6px">${esc(n.body)}</div>
 <form data-f="note-reply" data-id="${esc(n.id)}" class="inline-form" novalidate style="margin-top:10px"><input name="r" maxlength="300" value="${esc(n.reply || '')}" placeholder="답글 (비우고 저장하면 답글을 지워요)" aria-label="${esc(n.name)}님 글에 답글"><button class="btn small" type="submit">${n.reply ? '답글 고치기' : '답글 달기'}</button></form>
-<div class="row-actions" style="margin-top:8px"><button class="btn ${n.hearted ? '' : 'secondary '}small" data-a="note-heart" data-id="${esc(n.id)}" aria-pressed="${n.hearted}">${n.hearted ? '♥ 하트 눌렀어요' : '♡ 하트'}</button><button class="btn secondary small" data-a="note-hide" data-id="${esc(n.id)}">${n.hidden ? '다시 보이기' : '숨기기'}</button><button class="btn danger small" data-a="note-del" data-id="${esc(n.id)}">삭제</button></div></div></div>`).join('') || '<p class="lead">아직 남겨진 한 줄이 없어요.</p>'}`, 'notes');
+<div class="row-actions" style="margin-top:8px"><button class="btn ${n.hearted ? '' : 'secondary '}small" data-a="note-heart" data-id="${esc(n.id)}" aria-pressed="${n.hearted}">${n.hearted ? '♥ 하트 눌렀어요' : '♡ 하트'}</button><button class="btn secondary small" data-a="note-hide" data-id="${esc(n.id)}">${n.hidden ? '다시 보이기' : '숨기기'}</button><button class="btn danger small" data-a="note-del" data-id="${esc(n.id)}">삭제</button></div></div></div>`).join('') || '<p class="lead">아직 남겨진 마음이 없어요.</p>'}`, 'notes');
   }
   async function patchNote(id, fields, msg) {
     try {
