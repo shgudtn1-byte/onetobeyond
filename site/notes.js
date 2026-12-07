@@ -1,5 +1,5 @@
 'use strict';
-// 편지 아래 "한 줄 마음": 방문자가 이름과 한 줄을 남기고, 모두가 읽어요.
+// 편지 아래 "마음 남기기" (처음 이름: 한 줄 마음): 방문자가 이름과 한 줄을 남기고, 모두가 읽어요.
 // 선교사 가정(관리자)의 답글과 하트는 관리자 화면에서 달아요.
 // 표가 아직 없거나(SQL 적용 전) 불러오지 못하면 이 부분은 조용히 숨겨요.
 (function () {
@@ -40,7 +40,7 @@ ${n.reply ? `<div class="note-reply"><span class="note-reply-from">선교사 가
 <div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">마음 남기기</h2></div><p>편지를 읽고, 여러분의 사랑의 메세지를<br>선교사님 가정에 전달해주세요^^</p></div>
 <form class="notes-form" data-form="note" novalidate>
 <label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" placeholder="이름" value="${esc(savedName())}" required>
-<label class="sr" for="note-body">한 줄 마음</label><input id="note-body" name="body" maxlength="${MAX}" autocomplete="off" placeholder="한 줄 마음 (120자까지)" value="${esc(draft)}" required>
+<label class="sr" for="note-body">전하고 싶은 마음</label><input id="note-body" name="body" maxlength="${MAX}" autocomplete="off" placeholder="전하고 싶은 마음 (120자까지)" value="${esc(draft)}" required>
 <input class="sr" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn" type="submit" ${sending ? 'disabled' : ''}>${sending ? '남기는 중…' : '남기기'}</button>
 <div class="form-error" role="alert">${esc(formError)}</div>
@@ -64,7 +64,7 @@ ${list}</section>`;
     draft = body;
     if (String(d.get('website') || '')) return; // 자동 등록 프로그램
     if (!name) { formError = '이름을 적어 주세요.'; return paint(); }
-    if (!body) { formError = '한 줄 마음을 적어 주세요.'; return paint(); }
+    if (!body) { formError = '전하고 싶은 마음을 적어 주세요.'; return paint(); }
     if (body.length > MAX) { formError = `${MAX}자 안으로 적어 주세요.`; return paint(); }
     sending = true; formError = ''; paint();
     const id = current;
