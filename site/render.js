@@ -128,7 +128,7 @@
   function letterHTML(l, ctx) {
     const a = esc;
     const react = ctx.react || (() => ''), share = ctx.share || (() => '');
-    const sections = l.sections || [], prayers = l.prayers || [], gallery = (l.gallery || []).filter(g => safeUrl(g.url));
+    const sections = l.sections || [], prayers = l.prayers || [], gallery = (l.gallery || []).filter(g => safeUrl(g.url)), videos = (l.videos || []).filter(v => safeUrl(v.url));
     const side = safeUrl(l.sidePhoto) || (gallery[0] && gallery[0].url) || safeUrl(l.cover);
     const yt = l.youtube && youtubeId(l.youtube.url);
     const date = String(l.date || '');
@@ -140,9 +140,10 @@ ${sections.map((s, i) => `<article class="story" id="story-${i}"><div class="sto
   ? `<figure class="story-photo story-video">${videoTag(p.url, p.caption)}${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`
   : `<figure class="story-photo"><button data-action="photo" data-src="${a(p.url)}" data-caption="${a(p.caption)}" aria-label="사진 크게 보기"><img loading="lazy" src="${a(p.url)}" alt="${a(p.caption)}"></button>${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`).join('')}<div class="story-end">${react('likes', l.id + ':story:' + i, '')}</div></article>`).join('')}
 ${l.quote ? '<blockquote>“' + a(l.quote) + '”</blockquote>' : ''}<div class="reading-end">${react('likes', 'letter:' + l.id, '좋아요')}${share()}</div></div></section>
-${gallery.length || yt ? `<section class="section" id="moments"><div class="section-head"><div><div class="eyebrow">EVERYDAY GRACE</div><h2>일상에 스며든 은혜</h2></div><p>새로운 만남, 낯선 풍경.<br>우리의 일상을 함께 나눠요.</p></div>${gallery.length ? `<div class="gallery">${gallery.map(g => g.kind === 'video'
+${gallery.length || yt || videos.length ? `<section class="section" id="moments"><div class="section-head"><div><div class="eyebrow">EVERYDAY GRACE</div><h2>일상에 스며든 은혜</h2></div><p>새로운 만남, 낯선 풍경.<br>우리의 일상을 함께 나눠요.</p></div>${gallery.length ? `<div class="gallery">${gallery.map(g => g.kind === 'video'
   ? `<div class="gallery-video">${videoTag(g.url, g.caption)}<span class="caption">${a(g.caption)}</span></div>`
   : `<button data-action="photo" data-src="${a(g.url)}" data-caption="${a(g.caption)}" aria-label="${a(g.caption || '사진')} 크게 보기"><img loading="lazy" src="${a(g.url)}" alt="${a(g.caption)}"><span class="caption">${a(g.caption)}<span>↗</span></span></button>`).join('')}</div>` : ''}
+${videos.length ? `<div class="video-list">${videos.map(v => `<figure class="story-photo story-video">${videoTag(v.url, v.caption)}${v.caption ? `<figcaption>${a(v.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
 ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt)}" target="_blank" rel="noopener"><span class="video-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${a(yt)}/hqdefault.jpg" alt="영상 미리보기"><span class="play" aria-hidden="true">▶</span></span><div><strong>${a(l.youtube.title || '영상')}</strong>${l.youtube.description ? `<p>${a(l.youtube.description).replace(/\n/g, '<br>')}</p>` : ''}<span class="video-link">YouTube에서 보기 ↗</span></div></a>` : ''}</section>` : ''}`;
   }
 

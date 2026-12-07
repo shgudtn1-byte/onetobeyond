@@ -125,7 +125,7 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
   }
   function normalize(d) {
     d.sections = (d.sections || []).map(s => ({ title: s.title || '', html: s.html ?? R.textToHtml((s.paragraphs || []).join('\n\n')), photos: s.photos || [] }));
-    d.prayers = d.prayers || []; d.gallery = d.gallery || []; d.youtube = d.youtube || { url: '', title: '', description: '' };
+    d.prayers = d.prayers || []; d.gallery = d.gallery || []; d.videos = d.videos || []; d.youtube = d.youtube || { url: '', title: '', description: '' };
     d.intro = /<p[\s>]/.test(d.intro || '') ? d.intro : R.textToHtml(d.intro);
     d.theme = R.themeOf(d);
     return d;
@@ -165,9 +165,9 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
     const u = R.safeUrl(url);
     return `<label class="form-label">${label}</label><div class="single-photo">${u ? `<img src="${esc(u)}" alt="">` : '<span class="noimg"></span>'}<div class="row-actions" style="margin:0"><span class="btn secondary small upload-btn">사진 올리기<input type="file" accept="image/*" data-upload="${k}" aria-label="${esc(label)} 올리기"></span>${pickables().length ? `<button type="button" class="btn secondary small" data-a="pick" data-k="${k}">이 소식지 사진에서 고르기</button>` : ''}${u ? `<button type="button" class="btn danger small" data-a="clear-photo" data-k="${k}">빼기</button>` : ''}</div></div>${help ? `<p class="help">${help}</p>` : ''}`;
   }
-  function photoGrid(list, base) {
+  function photoGrid(list, base, videoOnly = false) {
     return `<div class="photo-grid">${list.map((p, j) => `<div class="photo-item${p.kind === 'video' ? ' is-video' : ''}">${p.kind === 'video' ? `<video src="${esc(R.safeUrl(p.url))}#t=0.1" muted playsinline preload="metadata"></video><span class="vbadge">▶ 영상</span>` : `<img src="${esc(R.safeUrl(p.url))}" alt="">`}<input data-k="${base}.${j}.caption" value="${esc(p.caption)}" placeholder="사진 설명" aria-label="사진 설명"><div class="pbar"><button type="button" data-a="ph-move" data-b="${base}" data-j="${j}" data-d="-1" aria-label="앞으로" ${j === 0 ? 'disabled' : ''}>◀</button><button type="button" class="del" data-a="ph-del" data-b="${base}" data-j="${j}" aria-label="사진 삭제">삭제</button><button type="button" data-a="ph-move" data-b="${base}" data-j="${j}" data-d="1" aria-label="뒤로" ${j === list.length - 1 ? 'disabled' : ''}>▶</button></div></div>`).join('')}</div>
-<div class="row-actions"><span class="btn secondary small upload-btn">＋ 사진 여러 장 올리기<input type="file" accept="image/*" multiple data-upload="${base}" aria-label="사진 올리기"></span><span class="btn secondary small upload-btn">＋ 짧은 영상 올리기<input type="file" accept="video/*" data-upload="${base}" data-video="1" aria-label="영상 올리기"></span></div>
+<div class="row-actions">${videoOnly ? '' : `<span class="btn secondary small upload-btn">＋ 사진 여러 장 올리기<input type="file" accept="image/*" multiple data-upload="${base}" aria-label="사진 올리기"></span>`}<span class="btn ${videoOnly ? '' : 'secondary '}small upload-btn">＋ 휴대폰 영상 올리기<input type="file" accept="video/*" data-upload="${base}" data-video="1" aria-label="영상 올리기"></span></div>
 <p class="help">영상은 한 번에 한 개, ${VIDEO_MAX_MB}MB까지예요. 1분 안쪽의 짧은 영상을 추천해요.</p>`;
   }
   function pickables() {
@@ -211,6 +211,9 @@ ${d.prayers.map((p, i) => `<div class="block">${blockHead('기도제목 ' + Stri
 <div class="ed-section"><h2>갤러리 (일상에 스며든 은혜)</h2>${photoGrid(d.gallery, 'gallery')}</div>
 
 <div class="ed-section"><h2>영상</h2>
+<label class="form-label">휴대폰 영상 직접 올리기</label><p class="help">휴대폰 사진첩의 짧은 영상을 바로 올려요. 편지의 ‘일상에 스며든 은혜’ 칸에 나와요. 이야기 중간에 넣고 싶으면 그 이야기의 사진 칸에서 올리세요.</p>
+${photoGrid(d.videos, 'videos', true)}
+<label class="form-label" style="margin-top:22px">또는 YouTube 영상</label>
 ${field('youtube.url', 'YouTube 링크', d.youtube.url, 'type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"')}
 <div class="yt-preview" id="yt-prev">${yt ? `<img src="https://i.ytimg.com/vi/${esc(yt)}/hqdefault.jpg" alt="영상 미리보기"><a class="btn secondary small" href="https://www.youtube.com/watch?v=${esc(yt)}" target="_blank" rel="noopener">영상 열기 ↗</a>` : '<p class="help">링크를 넣으면 미리보기가 나와요. 비워 두면 영상 칸이 숨겨져요.</p>'}</div>
 ${field('youtube.title', '영상 제목', d.youtube.title)}${area('youtube.description', '영상 설명', d.youtube.description, 2)}
