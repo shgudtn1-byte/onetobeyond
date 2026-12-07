@@ -119,6 +119,10 @@
 
   const safeUrl = u => /^(https:\/\/|\/(?!\/)|data:image\/(jpeg|png|webp|gif);base64,)/.test(String(u || '')) ? String(u) : '';
 
+  // ---------- 직접 올린 짧은 영상 ----------
+  // #t=0.1 makes phones show the first frame instead of a black box before play.
+  const videoTag = (url, caption) => `<video src="${esc(safeUrl(url))}#t=0.1" controls playsinline preload="metadata" aria-label="${esc(caption || '영상')}"></video>`;
+
   // ---------- letter page ----------
   // ctx: { react(type,id,label) -> html, share() -> html }
   function letterHTML(l, ctx) {
@@ -132,9 +136,13 @@
 <section class="hero"><div class="hero-copy"><div class="eyebrow">LETTRE DE PRIÈRE · NO. ${a(pad(l.issue || 1))}</div><h1>${a(l.title)}</h1><p class="hero-sub">${a(l.subtitle)}</p><a class="btn" href="#letter">편지 읽기 ↓</a><p class="hero-date">${a(date.replaceAll('-', '. '))} &nbsp;·&nbsp; ABIDJAN, CÔTE D’IVOIRE</p></div>${safeUrl(l.cover) ? `<figure class="hero-visual" data-action="to-letter" role="link" tabindex="0" aria-label="편지 본문으로"><img src="${a(safeUrl(l.cover))}" alt="소식지 대표 사진"><span class="place">ABIDJAN</span><figcaption>Bonjour,<br>Côte d’Ivoire.</figcaption></figure>` : ''}</section>
 <section id="letter" class="reading"><aside><div class="eyebrow">FROM THE FIELD</div><h2>아비장에서<br>전하는 안부</h2><p>한결같은 마음으로,<br>한 통씩 쌓아가는 이야기.</p><nav class="toc" aria-label="이야기 목차">${sections.map((s, i) => `<a href="#story-${i}"><span>${pad(i + 1)}</span>${a(s.title)}</a>`).join('')}</nav>${side ? `<img loading="lazy" src="${a(side)}" alt="">` : ''}</aside>
 <div class="prose rich"><span class="greeting">사랑하는 동역자 여러분께,</span>${sanitize(l.intro)}
-${sections.map((s, i) => `<article class="story" id="story-${i}"><div class="story-head"><span>${pad(i + 1)}</span><h3>${a(s.title)}</h3></div>${sanitize(s.html)}${(s.photos || []).filter(p => safeUrl(p.url)).map(p => `<figure class="story-photo"><button data-action="photo" data-src="${a(p.url)}" data-caption="${a(p.caption)}" aria-label="사진 크게 보기"><img loading="lazy" src="${a(p.url)}" alt="${a(p.caption)}"></button>${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`).join('')}<div class="story-end">${react('likes', l.id + ':story:' + i, '')}</div></article>`).join('')}
+${sections.map((s, i) => `<article class="story" id="story-${i}"><div class="story-head"><span>${pad(i + 1)}</span><h3>${a(s.title)}</h3></div>${sanitize(s.html)}${(s.photos || []).filter(p => safeUrl(p.url)).map(p => p.kind === 'video'
+  ? `<figure class="story-photo story-video">${videoTag(p.url, p.caption)}${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`
+  : `<figure class="story-photo"><button data-action="photo" data-src="${a(p.url)}" data-caption="${a(p.caption)}" aria-label="사진 크게 보기"><img loading="lazy" src="${a(p.url)}" alt="${a(p.caption)}"></button>${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`).join('')}<div class="story-end">${react('likes', l.id + ':story:' + i, '')}</div></article>`).join('')}
 ${l.quote ? '<blockquote>“' + a(l.quote) + '”</blockquote>' : ''}<div class="reading-end">${react('likes', 'letter:' + l.id, '좋아요')}${share()}</div></div></section>
-${gallery.length || yt ? `<section class="section" id="moments"><div class="section-head"><div><div class="eyebrow">EVERYDAY GRACE</div><h2>일상에 스며든 은혜</h2></div><p>새로운 만남, 낯선 풍경.<br>우리의 일상을 함께 나눠요.</p></div>${gallery.length ? `<div class="gallery">${gallery.map(g => `<button data-action="photo" data-src="${a(g.url)}" data-caption="${a(g.caption)}" aria-label="${a(g.caption || '사진')} 크게 보기"><img loading="lazy" src="${a(g.url)}" alt="${a(g.caption)}"><span class="caption">${a(g.caption)}<span>↗</span></span></button>`).join('')}</div>` : ''}
+${gallery.length || yt ? `<section class="section" id="moments"><div class="section-head"><div><div class="eyebrow">EVERYDAY GRACE</div><h2>일상에 스며든 은혜</h2></div><p>새로운 만남, 낯선 풍경.<br>우리의 일상을 함께 나눠요.</p></div>${gallery.length ? `<div class="gallery">${gallery.map(g => g.kind === 'video'
+  ? `<div class="gallery-video">${videoTag(g.url, g.caption)}<span class="caption">${a(g.caption)}</span></div>`
+  : `<button data-action="photo" data-src="${a(g.url)}" data-caption="${a(g.caption)}" aria-label="${a(g.caption || '사진')} 크게 보기"><img loading="lazy" src="${a(g.url)}" alt="${a(g.caption)}"><span class="caption">${a(g.caption)}<span>↗</span></span></button>`).join('')}</div>` : ''}
 ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt)}" target="_blank" rel="noopener"><span class="video-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${a(yt)}/hqdefault.jpg" alt="영상 미리보기"><span class="play" aria-hidden="true">▶</span></span><div><strong>${a(l.youtube.title || '영상')}</strong>${l.youtube.description ? `<p>${a(l.youtube.description).replace(/\n/g, '<br>')}</p>` : ''}<span class="video-link">YouTube에서 보기 ↗</span></div></a>` : ''}</section>` : ''}`;
   }
 

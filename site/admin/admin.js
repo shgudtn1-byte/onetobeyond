@@ -9,6 +9,7 @@
   const LOGIN_EMAIL = cfg.adminLoginEmail || 'admin@onetobeyond.org';
   const SITE = 'https://onetobeyond.org';
   const DEFAULT_YT = { url: 'https://www.youtube.com/watch?v=Ie07qxjnmGI', title: '무명', description: '선교가는 가정을 위해 만들어 준 찬양입니다.\n여러분과 함께 나누고 싶습니다.' };
+  const VIDEO_MAX_MB = 50; // Supabase 무료 요금제의 파일 하나 최대 크기
   const COLORS = [['기본', '#343733'], ['웜그레이', '#8b7d6b'], ['회색', '#6f746c'], ['오렌지', '#ff7900'], ['그린', '#009e60']];
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -165,12 +166,13 @@ ${list.length ? list.map((l, i) => { const d = l.data; const img = R.safeUrl(d.c
     return `<label class="form-label">${label}</label><div class="single-photo">${u ? `<img src="${esc(u)}" alt="">` : '<span class="noimg"></span>'}<div class="row-actions" style="margin:0"><span class="btn secondary small upload-btn">사진 올리기<input type="file" accept="image/*" data-upload="${k}" aria-label="${esc(label)} 올리기"></span>${pickables().length ? `<button type="button" class="btn secondary small" data-a="pick" data-k="${k}">이 소식지 사진에서 고르기</button>` : ''}${u ? `<button type="button" class="btn danger small" data-a="clear-photo" data-k="${k}">빼기</button>` : ''}</div></div>${help ? `<p class="help">${help}</p>` : ''}`;
   }
   function photoGrid(list, base) {
-    return `<div class="photo-grid">${list.map((p, j) => `<div class="photo-item"><img src="${esc(R.safeUrl(p.url))}" alt=""><input data-k="${base}.${j}.caption" value="${esc(p.caption)}" placeholder="사진 설명" aria-label="사진 설명"><div class="pbar"><button type="button" data-a="ph-move" data-b="${base}" data-j="${j}" data-d="-1" aria-label="앞으로" ${j === 0 ? 'disabled' : ''}>◀</button><button type="button" class="del" data-a="ph-del" data-b="${base}" data-j="${j}" aria-label="사진 삭제">삭제</button><button type="button" data-a="ph-move" data-b="${base}" data-j="${j}" data-d="1" aria-label="뒤로" ${j === list.length - 1 ? 'disabled' : ''}>▶</button></div></div>`).join('')}</div>
-<div class="row-actions"><span class="btn secondary small upload-btn">＋ 사진 여러 장 올리기<input type="file" accept="image/*" multiple data-upload="${base}" aria-label="사진 올리기"></span></div>`;
+    return `<div class="photo-grid">${list.map((p, j) => `<div class="photo-item${p.kind === 'video' ? ' is-video' : ''}">${p.kind === 'video' ? `<video src="${esc(R.safeUrl(p.url))}#t=0.1" muted playsinline preload="metadata"></video><span class="vbadge">▶ 영상</span>` : `<img src="${esc(R.safeUrl(p.url))}" alt="">`}<input data-k="${base}.${j}.caption" value="${esc(p.caption)}" placeholder="사진 설명" aria-label="사진 설명"><div class="pbar"><button type="button" data-a="ph-move" data-b="${base}" data-j="${j}" data-d="-1" aria-label="앞으로" ${j === 0 ? 'disabled' : ''}>◀</button><button type="button" class="del" data-a="ph-del" data-b="${base}" data-j="${j}" aria-label="사진 삭제">삭제</button><button type="button" data-a="ph-move" data-b="${base}" data-j="${j}" data-d="1" aria-label="뒤로" ${j === list.length - 1 ? 'disabled' : ''}>▶</button></div></div>`).join('')}</div>
+<div class="row-actions"><span class="btn secondary small upload-btn">＋ 사진 여러 장 올리기<input type="file" accept="image/*" multiple data-upload="${base}" aria-label="사진 올리기"></span><span class="btn secondary small upload-btn">＋ 짧은 영상 올리기<input type="file" accept="video/*" data-upload="${base}" data-video="1" aria-label="영상 올리기"></span></div>
+<p class="help">영상은 한 번에 한 개, ${VIDEO_MAX_MB}MB까지예요. 1분 안쪽의 짧은 영상을 추천해요.</p>`;
   }
   function pickables() {
     const d = S.E.data, set = new Set();
-    [d.cover, d.sidePhoto, ...d.gallery.map(g => g.url), ...d.sections.flatMap(s => s.photos.map(p => p.url))].forEach(u => R.safeUrl(u) && set.add(u));
+    [d.cover, d.sidePhoto, ...d.gallery.filter(g => g.kind !== 'video').map(g => g.url), ...d.sections.flatMap(s => s.photos.filter(p => p.kind !== 'video').map(p => p.url))].forEach(u => R.safeUrl(u) && set.add(u));
     return [...set];
   }
 
@@ -335,7 +337,24 @@ ${!E.isNew ? `<div class="row-actions">${pub ? '<button type="button" class="btn
       return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(Error('사진 변환 실패')), 'image/jpeg', 0.85));
     } finally { URL.revokeObjectURL(url); }
   }
+  async function uploadVideo(input) {
+    const target = input.dataset.upload, f = input.files[0];
+    if (!f) return;
+    if (!/^video\//.test(f.type)) return toast('영상 파일을 골라 주세요.');
+    if (f.size > VIDEO_MAX_MB * 1024 * 1024) return toast(`영상이 너무 커요 (${Math.round(f.size / 1048576)}MB). ${VIDEO_MAX_MB}MB 안쪽으로 짧게 잘라서 올려 주세요.`, 7000);
+    readForm();
+    const ext = f.type === 'video/quicktime' ? 'mov' : f.type === 'video/webm' ? 'webm' : 'mp4';
+    toast(`영상 올리는 중… (${Math.round(f.size / 1048576) || 1}MB, 인터넷 속도에 따라 시간이 걸려요)`, 600000);
+    try {
+      const url = await sb.upload('media', `${S.E.id}/video-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`, f);
+      restructure(() => { getList(target).push({ url, caption: '', kind: 'video' }); });
+      toast('영상을 올렸어요. 저장을 잊지 마세요.');
+    } catch (e) {
+      toast(/mime|type|size|large|413/i.test(errText(e)) ? '영상을 받을 준비가 아직 안 됐어요. Supabase에서 영상 허용 SQL을 실행해 주세요.' : `영상을 올리지 못했어요: ${errText(e)}`, 8000);
+    }
+  }
   async function uploadFiles(input) {
+    if (input.dataset.video) return uploadVideo(input);
     const target = input.dataset.upload, files = [...input.files];
     if (!files.length) return;
     readForm();

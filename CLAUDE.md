@@ -18,3 +18,4 @@
 - 한 줄 마음 (2026-12): 편지 아래 방문자가 로그인 없이 이름+한 줄(120자)을 남기고 모두가 읽음. 표 `letter_notes`, 방문자는 `add_letter_note()` RPC로만 씀(길이 검사·도배 방지). 공개 화면 `site/notes.js`(표가 없거나 실패하면 조용히 숨김), 관리자 탭 ‘한 줄 마음’에서 답글·하트·숨기기·삭제. SQL은 `supabase/2026-12-letter-notes.sql`(schema.sql에도 포함) — Supabase SQL Editor에서 실행해야 켜짐.
 - 마음 나눔(Google 로그인, community.js)은 2026-12-06 사용자 요청으로 꺼짐: 공개 화면 섹션·메뉴·관리자 탭 제거, index.html에서 스크립트 빼기. 파일과 DB의 posts 표는 그대로 남겨 둠. 방문자 글은 ‘한 줄 마음’ 하나로 통일.
 - ‘새 소식 받아보기’(이메일 구독) 섹션은 2026-12-07 사용자 요청으로 공개 화면에서 뺌. app.js의 subscribeHTML과 DB의 subscribe() 함수는 남겨 둠.
+- 짧은 영상 (2026-12): 이야기 사진 칸과 갤러리에 ‘＋ 짧은 영상 올리기’. 항목은 {url, caption, kind:'video'}이고 render.js의 videoTag로 <video> 표시(#t=0.1로 첫 장면). 저장소 media 버킷은 50MB·video/mp4·quicktime·webm 허용 — `supabase/2026-12-videos.sql`. CSP에 media-src 추가. 아이폰 HEVC(.mov)는 일부 안드로이드/윈도 크롬에서 안 나올 수 있음.

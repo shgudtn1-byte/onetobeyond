@@ -94,3 +94,6 @@
 @media (max-width:600px){.adm .two{grid-template-columns:1fr}.rt-bar{top:92px}.adm h1{font-size:23px}}
 .preview-top button{white-space:nowrap;flex:0 0 auto}
 .adm-body .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.photo-item{position:relative}
+.photo-item video{display:block;width:100%;height:110px;object-fit:cover;background:#000}
+.photo-item .vbadge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
