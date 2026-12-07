@@ -37,7 +37,7 @@ ${n.reply ? `<div class="note-reply"><span class="note-reply-from">선교사 가
       : c.items.length ? `<ul class="notes-list">${c.items.map(itemHTML).join('')}</ul>`
       : '<p class="notes-empty">첫 번째 한 줄을 남겨 주세요.</p>';
     root.innerHTML = `<section class="section notes" id="notes" aria-labelledby="notes-title">
-<div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">한 줄 마음 남기기</h2></div><p>편지를 읽고 떠오른 마음을 한 줄로 남겨 주세요.<br>남긴 글은 이 편지를 읽는 모두가 함께 봐요.</p></div>
+<div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">마음 남기기</h2></div><p>편지를 읽고, 여러분의 사랑의 메세지를<br>선교사님 가정에 전달해주세요^^</p></div>
 <form class="notes-form" data-form="note" novalidate>
 <label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" placeholder="이름" value="${esc(savedName())}" required>
 <label class="sr" for="note-body">한 줄 마음</label><input id="note-body" name="body" maxlength="${MAX}" autocomplete="off" placeholder="한 줄 마음 (120자까지)" value="${esc(draft)}" required>
