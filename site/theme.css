@@ -33,7 +33,7 @@ body{letter-spacing:-.01em}
 [data-theme="lagune"] .btn{background:var(--deep)}
 /* 표지: 사진을 가득 채우고 아래쪽에 제목 */
 
-[data-theme="lagune"] .hero{display:block;position:relative;padding:0;height:min(78vh,640px);min-height:480px;border-radius:4px;overflow:hidden;margin:4px 0 8px}
+[data-theme="lagune"] .hero{display:block;position:relative;padding:0;background:#0f3b3d;height:min(78vh,640px);min-height:480px;border-radius:4px;overflow:hidden;margin:4px 0 8px}
 [data-theme="lagune"] .hero-visual{position:absolute;inset:0;height:100%;margin:0;border-radius:0}
 [data-theme="lagune"] .hero-visual img{filter:none}
 [data-theme="lagune"] .hero-visual:after{background:linear-gradient(180deg,rgba(8,38,40,.15) 0%,rgba(8,38,40,0) 30%,rgba(8,38,40,.55) 62%,rgba(8,38,40,.94) 100%)}

@@ -704,6 +704,15 @@ ${S.admins.map(e => `<div class="contact"><div class="c-main"><b>${esc(e)}</b>${
   // ============================================================ events
   document.addEventListener('mousedown', e => { if (e.target.closest('.rt-bar button')) e.preventDefault(); });
   document.addEventListener('click', e => {
+    // 미리보기 안의 목차·‘편지 읽기’ 링크(#…)는 관리자 화면 주소를 바꾸지 말고 미리보기 안에서만 이동
+    const inner = e.target.closest('.preview-shell a[href^="#"]');
+    if (inner) {
+      e.preventDefault();
+      const id = inner.getAttribute('href').slice(1), shell = inner.closest('.preview-shell');
+      const el = id && shell.querySelector('#' + CSS.escape(id));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     const cmdBtn = e.target.closest('.rt-bar button[data-cmd]');
     if (cmdBtn) { e.preventDefault(); return runCmd(cmdBtn); }
     const chip = e.target.closest('label.chip'); if (chip) { setTimeout(() => chip.classList.toggle('on', chip.querySelector('input').checked), 0); }
