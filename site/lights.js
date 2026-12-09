@@ -77,9 +77,7 @@ ${dots}
 <div class="lights-copy"><div class="eyebrow">PRAYER LIGHTS</div><h3>기도의 등불</h3>
 <p class="lights-today">${todayN ? `오늘 <b>${todayN}개</b>의 등불이 켜졌어요` : '오늘 첫 등불을 켜 주세요'}</p>
 <p class="lights-total">${total ? `지금까지 <b>${total}개</b>의 등불이 아비장 하늘에 켜졌어요` : '기도할 때마다 아비장 하늘에 등불이 하나씩 켜져요'}</p></div></div>
-<div class="lights-act"><p class="lights-invite">딱 일주일, 함께 기도해 주시고<br>아비장에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p>
-<small>아래 기도제목마다 <b>‘🕯 함께 기도했어요’</b>를 누르면 하늘에 등불이 하나씩 켜져요. (하루에 한 번씩)</small>
-${journeyHTML(current)}</div></div>`;
+<div class="lights-act"><p class="lights-invite">코트디부아르에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p></div></div>`;
   }
 
   async function load(id, quiet) {
