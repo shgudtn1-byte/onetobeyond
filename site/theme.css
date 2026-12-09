@@ -279,7 +279,7 @@ body{letter-spacing:-.01em}
 .lights{margin:44px auto 0;max-width:920px}
 .lights-frame{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.28);background:#07131f}
 .lights-sky{display:block;width:100%;height:auto;aspect-ratio:1000/400;min-height:300px}
-.lights-copy{position:absolute;left:0;top:0;padding:26px 60px 40px 30px;color:#fff;pointer-events:none;background:radial-gradient(ellipse at 0 0,rgba(7,19,31,.92) 0,rgba(7,19,31,.75) 45%,rgba(7,19,31,0) 75%);border-top-left-radius:24px}
+.lights-copy{position:absolute;left:0;top:0;padding:26px 60px 40px 30px;color:#fff;pointer-events:none;background:radial-gradient(ellipse at 0 0,rgba(7,19,31,.95) 0,rgba(7,19,31,.88) 55%,rgba(7,19,31,0) 100%);border-top-left-radius:24px}
 .lights-copy .eyebrow{color:#e9c98f!important;margin:0 0 6px}
 .lights-copy h3{margin:0 0 10px;font-size:26px;color:#fff;letter-spacing:-.02em}
 .lights-today{margin:0;font-size:17px;color:#fff}
