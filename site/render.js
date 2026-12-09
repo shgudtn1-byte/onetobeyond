@@ -156,7 +156,7 @@
 ${sections.map((s, i) => `<article class="story" id="story-${i}"><div class="story-head"><span>${pad(i + 1)}</span><h3>${a(s.title)}</h3></div>${sanitize(s.html)}${(s.photos || []).filter(p => safeUrl(p.url)).map(p => p.kind === 'video'
   ? `<figure class="story-photo story-video">${videoTag(p.url, p.caption)}${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`
   : `<figure class="story-photo"><button data-action="photo" data-src="${a(p.url)}" data-caption="${a(p.caption)}" aria-label="사진 크게 보기"><img loading="lazy" src="${a(p.url)}" alt="${a(p.caption)}"></button>${p.caption ? `<figcaption>${a(p.caption)}</figcaption>` : ''}</figure>`).join('')}<div class="story-end">${react('likes', l.id + ':story:' + i, '')}</div></article>`).join('')}
-${l.quote ? '<blockquote>“' + a(l.quote) + '”</blockquote>' : ''}<div class="reading-end">${react('likes', 'letter:' + l.id, '좋아요')}${share()}</div></div></section>
+${l.quote ? '<blockquote>“' + a(l.quote) + '”</blockquote>' : ''}</div></section>
 ${gallery.length || yt || videos.length ? `<section class="section" id="moments"><div class="section-head"><div><div class="eyebrow">EVERYDAY GRACE</div><h2>일상에 스며든 은혜</h2></div><p>새로운 만남, 낯선 풍경.<br>우리의 일상을 함께 나눠요.</p></div>${gallery.length ? `<div class="gallery">${gallery.map(g => g.kind === 'video'
   ? `<div class="gallery-video">${videoTag(g.url, g.caption)}<span class="caption">${a(g.caption)}</span></div>`
   : `<button data-action="photo" data-src="${a(g.url)}" data-caption="${a(g.caption)}" aria-label="${a(g.caption || '사진')} 크게 보기"><img loading="lazy" src="${a(g.url)}" alt="${a(g.caption)}"><span class="caption">${a(g.caption)}<span>↗</span></span></button>`).join('')}</div>` : ''}
