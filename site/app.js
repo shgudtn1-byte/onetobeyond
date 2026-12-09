@@ -57,7 +57,7 @@ async function loadCounts() {
     Object.keys(counts).forEach(k => delete counts[k]);
     (rows || []).forEach(r => { counts[r.key] = r.count; });
     countsFor = lid;
-    paintReactions();
+    paintReactions(); paintPray();
   } catch {}
 }
 async function toggleReaction(type, id) {
@@ -75,8 +75,39 @@ async function toggleReaction(type, id) {
 // 다른 사람이 누른 것도 30초마다 반영 (화면을 보고 있을 때만)
 setInterval(() => { if (!document.hidden) loadCounts(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCounts(); });
+// 기도제목마다 ‘함께 기도했어요’ (2026-12-09): 하루에 한 번씩, 누르면 기도의 등불(lights.js)이 하나 켜지고
+// 그 기도제목의 숫자(예전 아멘 숫자에 이어서, reactions 'amens:…' 키)가 +1.
+function prayBtn(l, i) {
+  const id = l.id + ':prayer:' + i, done = !!window.OTBLights?.prayedToday(l.id, i), n = countOf('amens', id);
+  return `<button class="reaction pray-btn${done ? ' active done' : ''}" data-action="pray" data-i="${i}" data-id="${esc(id)}" aria-pressed="${done}"><b class="ic">🕯</b> <i class="t">${done ? '오늘 함께 기도했어요' : '함께 기도했어요'}</i> <span class="n">${n || ''}</span></button>`;
+}
+function paintPray() {
+  const l = letter();
+  document.querySelectorAll('[data-action="pray"]').forEach(b => {
+    const tmp = document.createElement('div'); tmp.innerHTML = prayBtn(l, Number(b.dataset.i));
+    const nb = tmp.firstChild; b.className = nb.className; b.innerHTML = nb.innerHTML; b.setAttribute('aria-pressed', nb.getAttribute('aria-pressed'));
+  });
+}
+function riseFrom(btn) {
+  const r = btn.getBoundingClientRect(), o = document.createElement('span');
+  o.className = 'rise-light'; o.style.left = (r.left + 22) + 'px'; o.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(o); setTimeout(() => o.remove(), 2200);
+}
+async function pray(btn) {
+  const l = letter(), i = Number(btn.dataset.i), id = btn.dataset.id, key = 'amens:' + id;
+  if (!window.OTBLights || window.OTBLights.prayedToday(l.id, i)) { toast('오늘은 이 기도제목에 등불을 켜 주셨어요. 내일 또 함께해요 🕯'); return; }
+  riseFrom(btn);
+  const ok = await window.OTBLights.light(l.id, i);
+  if (!ok) { toast('등불을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return; }
+  if (countsFor === l.id) counts[key] = (counts[key] || 0) + 1;
+  paintPray();
+  try {
+    const n = await sb.api('/rest/v1/rpc/react', { method: 'POST', body: JSON.stringify({ p_letter: l.id, p_key: key, p_delta: 1 }) });
+    if (typeof n === 'number' && countsFor === l.id) { counts[key] = n; paintPray(); }
+  } catch {}
+}
 const shareBtn = () => `<button class="reaction" data-action="share">↗ 공유</button>`;
-const ctx = { react: reactBtn, share: shareBtn, prayersExtra: '<div id="lights-root"></div><div class="wallpaper-cta"><p>계속 기도하고 싶은 분들은<br><b>‘핸드폰 배경화면으로 저장하기’</b>를 누르면<br>매일 기도제목을 보며 함께 기도할 수 있습니다.</p><button class="wallpaper-btn" data-action="wallpaper">📱 핸드폰 배경화면으로 저장하기</button></div>' };
+const ctx = { react: reactBtn, share: shareBtn, prayersTop: '<div id="lights-root"></div>', pray: prayBtn };
 
 // '새 소식 받아보기' was removed from the page on 2026-12-07 (user request); kept here in case it comes back.
 function subscribeHTML() {
@@ -256,6 +287,7 @@ document.addEventListener('click', async ev => {
   else if (act === 'open-letter') openLetter(id);
   else if (act === 'react') toggleReaction(b.dataset.type, id);
   else if (act === 'docx') await downloadDocx(b);
+  else if (act === 'pray') await pray(b);
   else if (act === 'wallpaper') openWallpaper();
   else if (act === 'wp-step') { const n = WP.list.length; WP.i = (WP.i + Number(b.dataset.step) + n) % n; paintWallpaper(); }
   else if (act === 'wp-save') await saveWallpaper(b);

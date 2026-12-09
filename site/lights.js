@@ -1,19 +1,24 @@
 'use strict';
-// 기도의 등불 (2026-12-09): 기도제목 아래 아비장 밤하늘.
-// 방문자가 ‘기도했어요’를 누르면 등불이 하나 켜지고, 모두가 함께 봐요 (Supabase prayer_lights 표, light_prayer() RPC).
+// 기도의 등불 (2026-12-09): 기도제목 위 아비장 밤하늘.
+// 방문자가 기도제목마다 ‘함께 기도했어요’를 누르면(app.js pray) 등불이 하나 켜지고, 모두가 함께 봐요 (Supabase prayer_lights 표, light_prayer() RPC).
 // 한 사람이 하루에 한 번: 켠 날짜는 각자 브라우저(localStorage)가 기억. 나의 7일 여정 점도 여기서 계산 (2026-12-09: 2주→일주일).
 // 표가 아직 없으면(SQL 실행 전) 이 부분은 조용히 숨김.
 (function () {
   const sb = window.OTBSupabase('otb-lights-unused');
-  const KEY = 'onetobeyond-lights', DAYS = 7, MAX_DRAW = 420;
+  const KEY = 'onetobeyond-lights', PKEY = 'onetobeyond-prayed', DAYS = 7, MAX_DRAW = 420;
   const cache = {}; // letterId -> { rows: {day: count}, state }
-  let current = null, busy = false, justLit = false, err = '';
+  let current = null, justLit = false;
+  const busy = new Set();
 
   const today = () => new Date().toISOString().slice(0, 10); // 아비장 시간 = UTC
   const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
   const mine = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
   const myDays = id => (mine()[id] || []).slice().sort();
   const remember = (id, d) => { const m = mine(); m[id] = [...new Set([...(m[id] || []), d])]; try { localStorage.setItem(KEY, JSON.stringify(m)); } catch {} };
+  // 기도제목마다 오늘 눌렀는지: { letterId: { 'YYYY-MM-DD': [0,2] } }
+  const prayedMap = () => { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch { return {}; } };
+  const prayedToday = (id, i) => ((prayedMap()[id] || {})[today()] || []).includes(i);
+  const rememberPrayed = (id, i) => { const m = prayedMap(), t = today(); m[id] = { [t]: [...new Set([...((m[id] || {})[t] || []), i])] }; try { localStorage.setItem(PKEY, JSON.stringify(m)); } catch {} };
 
   // 자리: 번호마다 늘 같은 곳 (새로 그려도 등불이 움직이지 않게)
   function spot(i) {
@@ -67,14 +72,13 @@ ${dots}
     const c = cache[current];
     if (!sb.enabled || !c || c.state !== 'ready') { root.innerHTML = ''; return; }
     const t = today(), todayN = c.rows[t] || 0, total = Object.values(c.rows).reduce((a, b) => a + b, 0);
-    const litToday = myDays(current).includes(t);
     root.innerHTML = `<div class="lights">
 <div class="lights-frame">${skySVG(total, todayN)}
 <div class="lights-copy"><div class="eyebrow">PRAYER LIGHTS</div><h3>기도의 등불</h3>
-<p class="lights-today">${todayN ? `오늘 <b>${todayN}명</b>이 함께 기도했어요` : '오늘 첫 등불을 켜 주세요'}</p>
+<p class="lights-today">${todayN ? `오늘 <b>${todayN}개</b>의 등불이 켜졌어요` : '오늘 첫 등불을 켜 주세요'}</p>
 <p class="lights-total">${total ? `지금까지 <b>${total}개</b>의 등불이 아비장 하늘에 켜졌어요` : '기도할 때마다 아비장 하늘에 등불이 하나씩 켜져요'}</p></div></div>
-<div class="lights-act"><p class="lights-invite">딱 일주일, 함께 기도해 주시고<br>아비장에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p><button class="lights-btn${litToday ? ' done' : ''}" data-light ${litToday || busy ? 'disabled' : ''}>${litToday ? '✨ 오늘의 등불을 켰어요 · 내일도 함께해요' : busy ? '등불 켜는 중…' : '🕯 기도했어요 · 등불 켜기'}</button>
-${err ? `<p class="lights-err" role="alert">${err}</p>` : ''}<small>하루에 한 번, 기도제목을 놓고 기도한 뒤 눌러 주세요.</small>
+<div class="lights-act"><p class="lights-invite">딱 일주일, 함께 기도해 주시고<br>아비장에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p>
+<small>아래 기도제목마다 <b>‘🕯 함께 기도했어요’</b>를 누르면 하늘에 등불이 하나씩 켜져요. (하루에 한 번씩)</small>
 ${journeyHTML(current)}</div></div>`;
   }
 
@@ -84,27 +88,33 @@ ${journeyHTML(current)}</div></div>`;
       const rows = await sb.api(`/rest/v1/prayer_lights?select=day,count&letter_id=eq.${encodeURIComponent(id)}`);
       cache[id] = { rows: Object.fromEntries((rows || []).map(r => [r.day, r.count])), state: 'ready' };
     } catch { if (!quiet || cache[id].state !== 'ready') cache[id] = { rows: {}, state: 'off' }; }
-    if (current === id && !busy) paint();
+    if (current === id && !busy.size) paint();
   }
 
-  async function light() {
-    const id = current, t = today();
-    if (busy || myDays(id).includes(t)) return;
-    busy = true; err = ''; paint();
+  // 기도제목 i번에서 ‘함께 기도했어요’ → 오늘 등불 하나. 성공하면 true.
+  async function light(id, i) {
+    const t = today(), k = id + ':' + i;
+    if (busy.has(k) || prayedToday(id, i)) return false;
+    busy.add(k);
+    let ok = false;
     try {
       const n = await sb.api('/rest/v1/rpc/light_prayer', { method: 'POST', body: JSON.stringify({ p_letter: id }) });
-      remember(id, t);
-      if (typeof n === 'number') cache[id].rows[t] = n; else cache[id].rows[t] = (cache[id].rows[t] || 0) + 1;
+      rememberPrayed(id, i); remember(id, t); ok = true;
+      const c = cache[id];
+      if (c && c.state === 'ready') { c.rows[t] = typeof n === 'number' ? n : (c.rows[t] || 0) + 1; }
       justLit = true;
-    } catch { err = '등불을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'; }
-    busy = false; paint(); justLit = false;
+    } catch {}
+    busy.delete(k);
+    if (current === id) paint();
+    justLit = false;
+    return ok;
   }
 
-  document.addEventListener('click', ev => { const b = ev.target.closest('[data-light]'); if (b && !b.disabled) light(); });
   setInterval(() => { if (!document.hidden && current) load(current, true); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && current) load(current, true); });
 
   window.OTBLights = {
+    light, prayedToday,
     mount(letterId) {
       current = letterId;
       if (!cache[letterId]) load(letterId); else paint();

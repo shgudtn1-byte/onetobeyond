@@ -320,3 +320,11 @@ body{letter-spacing:-.01em}
 [data-theme="bonjour"] .hand-star{stroke:#e86a00}
 @keyframes otb-star{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.hand-star{animation:none}}
+
+/* 기도제목마다 ‘함께 기도했어요’ → 등불 (2026-12-09) */
+.prayer-section .lights{margin:0 auto 34px}
+.pray-btn .ic{font-size:18px}
+.pray-btn.done .ic{filter:drop-shadow(0 0 6px rgba(255,200,100,.9))}
+.rise-light{position:fixed;z-index:400;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff6dc 0 30%,#ffd98a 45%,rgba(255,184,77,0) 72%);box-shadow:0 0 18px 8px rgba(255,200,100,.55);animation:otb-float 2.1s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes otb-float{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(18px,-260px) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rise-light{display:none}}
