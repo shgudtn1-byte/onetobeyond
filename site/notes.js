@@ -8,7 +8,8 @@
   const NAME_KEY = 'onetobeyond-note-name';
   const MAX = 500; // 2026-12-09: 120자에서 끊겨 두 번 나눠 쓰는 분들이 있어 늘림 (supabase/2026-12-notes-500.sql)
   const cache = {}; // letterId -> { items, state: 'loading'|'ready'|'off' }
-  let current = null, sending = false, formError = '', draft = '', nameDraft = null;
+  const PER = 7; // 2026-12-09: 글이 많이 쌓여 한 페이지에 7개씩 나눠 보여 줌
+  let current = null, sending = false, formError = '', draft = '', nameDraft = null, page = 1;
 
   const savedName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } };
   const rememberName = n => { try { localStorage.setItem(NAME_KEY, n); } catch {} };
@@ -28,13 +29,31 @@
 ${n.reply ? `<div class="note-reply"><span class="note-reply-from">선교사 가정</span>${esc(n.reply)}</div>` : ''}</li>`;
   }
 
+  function pagerHTML(total) {
+    const pages = Math.ceil(total / PER);
+    if (pages < 2) return '';
+    const nums = [];
+    for (let i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || Math.abs(i - page) <= 2) nums.push(i);
+      else if (nums[nums.length - 1] !== '…') nums.push('…');
+    }
+    const btn = (p, label, aria, dis) => `<button type="button" data-note-page="${p}" aria-label="${aria}" ${dis ? 'disabled' : ''}>${label}</button>`;
+    return `<nav class="notes-pager" aria-label="마음 남기기 페이지">${btn(page - 1, '‹', '이전 페이지', page === 1)}${nums.map(n => n === '…' ? '<span class="gap">…</span>' : `<button type="button" data-note-page="${n}" ${n === page ? 'class="on" aria-current="page"' : ''} aria-label="${n}페이지">${n}</button>`).join('')}${btn(page + 1, '›', '다음 페이지', page === pages)}</nav>`;
+  }
+  function listHTML(items) {
+    const pages = Math.max(1, Math.ceil(items.length / PER));
+    page = Math.min(Math.max(1, page), pages);
+    const shown = items.slice((page - 1) * PER, page * PER);
+    return `<p class="notes-total">모두 ${items.length}개의 마음${pages > 1 ? ` · ${page} / ${pages} 페이지` : ''}</p><ul class="notes-list">${shown.map(itemHTML).join('')}</ul>${pagerHTML(items.length)}`;
+  }
+
   function paint() {
     const root = document.getElementById('notes-root');
     if (!root || !current) return;
     const c = cache[current];
     if (!sb.enabled || !c || c.state === 'off') { root.innerHTML = ''; return; }
     const list = c.state === 'loading' ? '<p class="notes-empty">불러오는 중…</p>'
-      : c.items.length ? `<ul class="notes-list">${c.items.map(itemHTML).join('')}</ul>`
+      : c.items.length ? listHTML(c.items)
       : '<p class="notes-empty">첫 번째 한 줄을 남겨 주세요.</p>';
     root.innerHTML = `<section class="section notes" id="notes" aria-labelledby="notes-title">
 <div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">마음 남기기</h2></div><p>편지를 읽고, 여러분의 사랑의 메세지를<br>선교사님 가정에 전달해주세요^^</p></div>
@@ -54,7 +73,7 @@ ${list}</section>`;
     cache[id] = cache[id] || { items: [], state: 'loading' };
     paint();
     try {
-      const rows = await sb.api(`/rest/v1/letter_notes?select=id,name,body,reply,hearted,created_at&letter_id=eq.${encodeURIComponent(id)}&order=created_at.desc&limit=200`);
+      const rows = await sb.api(`/rest/v1/letter_notes?select=id,name,body,reply,hearted,created_at&letter_id=eq.${encodeURIComponent(id)}&order=created_at.desc&limit=1000`);
       cache[id] = { items: rows || [], state: 'ready' };
     } catch { cache[id] = { items: [], state: 'off' }; }
     if (current === id) paint();
@@ -74,7 +93,7 @@ ${list}</section>`;
       const newId = await sb.api('/rest/v1/rpc/add_letter_note', { method: 'POST', body: JSON.stringify({ p_letter: id, p_name: name, p_body: body }) });
       rememberName(name);
       if (newId) cache[id].items.unshift({ id: newId, name, body, reply: null, hearted: false, created_at: new Date().toISOString() });
-      draft = ''; nameDraft = null;
+      draft = ''; nameDraft = null; page = 1;
     } catch (e) {
       formError = /too many/.test(e.message) ? '지금 글이 많이 올라오고 있어요. 1분 뒤에 다시 남겨 주세요.' : '남기지 못했어요. 잠시 후 다시 시도해 주세요.';
     }
@@ -82,6 +101,14 @@ ${list}</section>`;
     if (!formError) document.querySelector('.notes-list')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-note-page]');
+    if (!b || b.disabled) return;
+    page = Number(b.dataset.notePage) || 1;
+    paint();
+    const top = document.querySelector('.notes-total');
+    if (top && top.getBoundingClientRect().top < 70) scrollTo({ top: scrollY + top.getBoundingClientRect().top - 80, behavior: 'instant' });
+  });
   document.addEventListener('submit', ev => { if (ev.target.dataset?.form === 'note') { ev.preventDefault(); submit(ev.target); } });
   // 글 상자는 쓰는 만큼 늘어나고, 몇 자 썼는지 보여 줌. 화면을 다시 그려도 쓰던 이름·글은 그대로.
   const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 320) + 'px'; };
@@ -95,7 +122,7 @@ ${list}</section>`;
 
   window.OTBNotes = {
     mount(letterId) {
-      if (current !== letterId) { formError = ''; draft = ''; }
+      if (current !== letterId) { formError = ''; draft = ''; page = 1; }
       current = letterId;
       if (!cache[letterId]) load(letterId); else paint();
     },

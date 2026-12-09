@@ -266,3 +266,11 @@ body{letter-spacing:-.01em}
 .wp-count{font-size:13px;opacity:.7;min-width:6em}
 .wp-save{margin:12px auto 6px;min-width:220px}
 .wp-modal .help{text-align:left;font-size:13px;line-height:1.6}
+
+/* 마음 남기기 페이지 나누기: 7개씩 (2026-12-09) */
+.notes-total{font-size:13px;color:var(--muted);margin:0 0 6px}
+.notes-pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:22px 0 4px}
+.notes-pager button{min-width:42px;height:42px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper,#fff);color:inherit;font-size:15px;font-variant-numeric:tabular-nums;cursor:pointer}
+.notes-pager button.on{background:var(--ink);border-color:var(--ink);color:var(--paper,#fff);font-weight:700}
+.notes-pager button:disabled{opacity:.35;cursor:default}
+.notes-pager .gap{padding:0 2px;color:var(--muted)}
