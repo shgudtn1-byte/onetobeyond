@@ -329,3 +329,20 @@ body{letter-spacing:-.01em}
 @keyframes otb-float{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(18px,-260px) scale(1.15);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rise-light{display:none}}
 .lights-how{display:block;font-size:13px;opacity:.75;margin-top:6px;word-break:keep-all}
+
+/* 기도의 등불 v2 (2026-12-09): 글은 하늘 밖 위로, 하늘은 넓게, 아래는 실제 아비장 밤 사진 */
+.lights-head{text-align:center;margin:0 0 18px}
+.lights-head .eyebrow{margin:0 0 6px}
+.lights-head h3{margin:0 0 8px;font-size:28px;letter-spacing:-.02em}
+.lights-head .lights-today{font-size:18px;margin:0}
+.lights-head .lights-total{font-size:13px;margin:4px 0 0;opacity:.75}
+[data-theme="lagune"] .lights-head h3,[data-theme="lagune"] .lights-head .lights-today{color:#fff}
+[data-theme="lagune"] .lights-head .lights-total{color:rgba(255,255,255,.75)}
+[data-theme="lagune"] .lights-head .lights-total b{color:#fff}
+[data-theme="bonjour"] .lights-head .lights-today b{color:#c85a00}
+.lights-frame{position:relative;width:100%;box-sizing:border-box;aspect-ratio:1000/520;min-height:360px;background:radial-gradient(ellipse at 50% 100%,#2c5068 0%,rgba(44,80,104,0) 60%),linear-gradient(180deg,#040b16 0%,#0a1b30 45%,#163450 80%,#21435c 100%)}
+.lights-frame .lights-sky{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto}
+.lights-city{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;object-fit:cover;object-position:50% 25%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 38%);mask-image:linear-gradient(180deg,transparent 0,#000 38%);pointer-events:none}
+.lights-copy{display:none}
+@media(max-width:600px){.lights-frame{min-height:400px}.lights-head h3{font-size:24px}.lights-head .lights-today{font-size:16px}.lights-city{height:42%}}
+@media(max-width:700px){.lights-frame{aspect-ratio:auto;height:440px;min-height:0}}

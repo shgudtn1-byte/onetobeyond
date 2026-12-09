@@ -21,35 +21,37 @@
   const rememberPrayed = (id, i) => { const m = prayedMap(), t = today(); m[id] = { [t]: [...new Set([...((m[id] || {})[t] || []), i])] }; try { localStorage.setItem(PKEY, JSON.stringify(m)); } catch {} };
 
   // 자리: 번호마다 늘 같은 곳 (새로 그려도 등불이 움직이지 않게)
+  // 자리: 번호마다 늘 같은 곳 (새로 그려도 등불이 움직이지 않게). 하늘 전체(1000×520)에 고르게, 달 자리만 피함.
+  const VW = 1000, VH = 520;
   function spot(i) {
     let t = (i + 1) * 2654435761 >>> 0;
     const r = () => { t ^= t << 13; t >>>= 0; t ^= t >> 17; t ^= t << 5; t >>>= 0; return t / 4294967296; };
     let x, y, tries = 0;
-    do { x = 20 + r() * 960; y = 18 + Math.pow(r(), 0.8) * 255; } // 글자(왼쪽 위)·달 자리는 피함
-    while (tries++ < 12 && ((x < 520 && y < 230) || (Math.hypot(x - 860, y - 70) < 48)));
+    do { x = 14 + r() * (VW - 28); y = 14 + Math.pow(r(), 0.9) * 360; }
+    while (tries++ < 8 && Math.hypot(x - 850, y - 78) < 50);
     return { x, y, s: 2.2 + r() * 2.6, d: (r() * 4).toFixed(2) };
   }
-
-  const SKYLINE = 'M0 352 L0 330 L38 330 L38 312 L64 312 L64 334 L92 334 L92 300 L104 300 L104 288 L118 288 L118 300 L130 300 L130 338 L170 338 L170 318 L206 318 L206 342 L246 342 L246 296 L262 296 L262 270 L276 270 L276 296 L292 296 L292 336 L330 336 L330 322 L372 322 L372 344 L410 344 L410 308 L436 308 L436 252 L452 252 L452 240 L466 240 L466 252 L482 252 L482 308 L506 308 L506 330 L540 330 L540 284 L566 284 L566 262 L590 262 L590 284 L612 284 L612 340 L650 340 L650 316 L688 316 L688 332 L724 332 L724 300 L744 300 L744 278 L770 278 L770 300 L790 300 L790 342 L830 342 L830 324 L866 324 L866 338 L904 338 L904 314 L936 314 L936 336 L1000 336 L1000 352 Z';
-  const palm = (x, h) => `<g transform="translate(${x} ${352 - h})"><path d="M0 0 Q3 ${h / 2} -2 ${h}" stroke="#06131d" stroke-width="4" fill="none"/><path d="M0 0 q-22 -6 -36 8 M0 0 q-20 -16 -34 -10 M0 0 q4 -20 -6 -30 M0 0 q18 -16 34 -8 M0 0 q24 -2 34 14" stroke="#06131d" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  // 아주 작은 별들 (배경)
+  const STARS = (() => {
+    let t = 99, out = '';
+    const r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
+    for (let i = 0; i < 140; i++) out += `<circle cx="${(r() * VW).toFixed(0)}" cy="${(r() * 330).toFixed(0)}" r="${(0.5 + r() * 1.1).toFixed(1)}" opacity="${(0.25 + r() * 0.55).toFixed(2)}"/>`;
+    return out;
+  })();
 
   function skySVG(total, todayN) {
     const n = Math.min(total, MAX_DRAW), firstToday = Math.max(0, n - todayN);
     let dots = '';
     for (let i = 0; i < n; i++) {
       const p = spot(i), isNew = justLit && i === n - 1, isToday = i >= firstToday;
-      dots += `<g class="lt${isToday ? ' today' : ''}${isNew ? ' new' : ''}" style="--d:${p.d}s;--y:${(400 - p.y).toFixed(0)}px"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.s * 4).toFixed(1)}" fill="url(#lglow)"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.s * (isToday ? 1 : 0.8)).toFixed(1)}" fill="#fff4d6"/></g>`;
+      dots += `<g class="lt${isToday ? ' today' : ''}${isNew ? ' new' : ''}" style="--d:${p.d}s;--y:${(VH - p.y).toFixed(0)}px"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.s * 4).toFixed(1)}" fill="url(#lglow)"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.s * (isToday ? 1 : 0.8)).toFixed(1)}" fill="#fff4d6"/></g>`;
     }
-    return `<svg class="lights-sky" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07131f"/><stop offset=".65" stop-color="#12304a"/><stop offset="1" stop-color="#2a4b5c"/></linearGradient>
-<radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".35"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
-<linearGradient id="lwater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2233"/><stop offset="1" stop-color="#050d15"/></linearGradient></defs>
-<rect width="1000" height="400" fill="url(#lsky)"/>
-<circle cx="860" cy="70" r="26" fill="#f6ecd0" opacity=".9"/><circle cx="872" cy="62" r="24" fill="#0a1a2a" opacity=".85"/>
+    return `<svg class="lights-sky" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><radialGradient id="lglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".35"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+<radialGradient id="lmoon"><stop offset="0" stop-color="#fff6dc" stop-opacity=".35"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient></defs>
+<g fill="#ffffff">${STARS}</g>
+<circle cx="850" cy="78" r="80" fill="url(#lmoon)"/><circle cx="850" cy="78" r="26" fill="#f6ecd0" opacity=".92"/><circle cx="862" cy="70" r="24" fill="#0b1c2e" opacity=".9"/>
 ${dots}
-<path d="${SKYLINE}" fill="#081723"/>${palm(150, 70)}${palm(640, 84)}${palm(960, 64)}
-<rect y="352" width="1000" height="48" fill="url(#lwater)"/>
-<g stroke="#ffd98a" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"><path d="M112 366h30M268 374h22M458 364h26M580 380h34M760 368h24M900 378h20"/></g>
 </svg>`;
   }
 
@@ -73,10 +75,10 @@ ${dots}
     if (!sb.enabled || !c || c.state !== 'ready') { root.innerHTML = ''; return; }
     const t = today(), todayN = c.rows[t] || 0, total = Object.values(c.rows).reduce((a, b) => a + b, 0);
     root.innerHTML = `<div class="lights">
-<div class="lights-frame">${skySVG(total, todayN)}
-<div class="lights-copy"><div class="eyebrow">PRAYER LIGHTS</div><h3>기도의 등불</h3>
+<div class="lights-head"><div class="eyebrow">PRAYER LIGHTS</div><h3>기도의 등불</h3>
 <p class="lights-today">${todayN ? `오늘 <b>${todayN}개</b>의 등불이 켜졌어요` : '오늘 첫 등불을 켜 주세요'}</p>
-${total > todayN ? `<p class="lights-total">지금까지 <b>${total}개</b>의 등불이 아비장 하늘에 켜졌어요</p>` : ''}</div></div>
+${total > todayN ? `<p class="lights-total">지금까지 <b>${total}개</b>의 등불이 아비장 하늘에 켜졌어요</p>` : ''}</div>
+<div class="lights-frame"><img class="lights-city" src="/assets/photos/abidjan-night.jpg" alt="" loading="lazy">${skySVG(total, todayN)}</div>
 <div class="lights-act"><p class="lights-invite">코트디부아르에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p><small class="lights-how">아래 기도제목마다 <b>‘🕯 함께 기도했어요’</b>를 누르면 기도의 등불이 하나씩 밝혀져요.</small></div></div>`;
   }
 
