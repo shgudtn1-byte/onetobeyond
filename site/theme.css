@@ -249,12 +249,13 @@ body{letter-spacing:-.01em}
 @media(max-width:600px){.notes-form #note-body{grid-column:1/-1}.notes-form .btn{grid-column:1/-1}}
 
 /* 기도제목 배경화면 (2026-12-09) */
-.wallpaper-cta{display:flex;flex-direction:column;align-items:center;gap:10px;margin:34px auto 0;text-align:center}
+.wallpaper-cta{display:flex;flex-direction:column;align-items:center;gap:16px;margin:40px auto 0;padding:28px 22px;max-width:560px;text-align:center;border:1px solid rgba(233,201,143,.45);border-radius:20px;background:rgba(255,255,255,.06)}
+.wallpaper-cta p{margin:0;font-size:16px;line-height:1.7;word-break:keep-all}
+[data-theme="bonjour"] .wallpaper-cta{border-color:var(--line);background:var(--soft)}
 .wallpaper-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:14px 24px;min-height:50px;font-size:15px;font-weight:600;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 [data-theme="lagune"] .wallpaper-btn{border-color:var(--sand);color:var(--sand)}
 [data-theme="lagune"] .wallpaper-btn:hover{background:var(--sand);color:var(--deep)}
 [data-theme="bonjour"] .wallpaper-btn{border-color:var(--ink)}
-.wallpaper-cta small{font-size:13px;opacity:.7;max-width:34em}
 .wp-modal{text-align:center}
 .wp-modal h2{margin:0 0 14px}
 .wp-prev{width:min(260px,62vw);aspect-ratio:1170/2532;margin:0 auto;border-radius:22px;overflow:hidden;background:#123c3a;box-shadow:0 8px 28px rgba(0,0,0,.25)}

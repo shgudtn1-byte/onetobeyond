@@ -76,7 +76,7 @@ async function toggleReaction(type, id) {
 setInterval(() => { if (!document.hidden) loadCounts(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCounts(); });
 const shareBtn = () => `<button class="reaction" data-action="share">↗ 공유</button>`;
-const ctx = { react: reactBtn, share: shareBtn, prayersExtra: '<div class="wallpaper-cta"><button class="wallpaper-btn" data-action="wallpaper">📱 기도제목을 휴대폰 배경화면으로 저장</button><small>편지 사진 위에 기도제목을 얹어 드려요. 잠금화면에 두고 함께 기도해 주세요.</small></div>' };
+const ctx = { react: reactBtn, share: shareBtn, prayersExtra: '<div class="wallpaper-cta"><p>계속 기도하고 싶은 분들은<br><b>‘핸드폰 배경화면으로 저장하기’</b>를 누르면<br>매일 기도제목을 보며 함께 기도할 수 있습니다.</p><button class="wallpaper-btn" data-action="wallpaper">📱 핸드폰 배경화면으로 저장하기</button></div>' };
 
 // '새 소식 받아보기' was removed from the page on 2026-12-07 (user request); kept here in case it comes back.
 function subscribeHTML() {
