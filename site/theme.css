@@ -328,3 +328,4 @@ body{letter-spacing:-.01em}
 .rise-light{position:fixed;z-index:400;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff6dc 0 30%,#ffd98a 45%,rgba(255,184,77,0) 72%);box-shadow:0 0 18px 8px rgba(255,200,100,.55);animation:otb-float 2.1s cubic-bezier(.3,.6,.3,1) forwards}
 @keyframes otb-float{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(18px,-260px) scale(1.15);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rise-light{display:none}}
+.lights-how{display:block;font-size:13px;opacity:.75;margin-top:6px;word-break:keep-all}

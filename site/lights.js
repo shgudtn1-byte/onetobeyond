@@ -76,8 +76,8 @@ ${dots}
 <div class="lights-frame">${skySVG(total, todayN)}
 <div class="lights-copy"><div class="eyebrow">PRAYER LIGHTS</div><h3>기도의 등불</h3>
 <p class="lights-today">${todayN ? `오늘 <b>${todayN}개</b>의 등불이 켜졌어요` : '오늘 첫 등불을 켜 주세요'}</p>
-<p class="lights-total">${total ? `지금까지 <b>${total}개</b>의 등불이 아비장 하늘에 켜졌어요` : '기도할 때마다 아비장 하늘에 등불이 하나씩 켜져요'}</p></div></div>
-<div class="lights-act"><p class="lights-invite">코트디부아르에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p></div></div>`;
+${total > todayN ? `<p class="lights-total">지금까지 <b>${total}개</b>의 등불이 아비장 하늘에 켜졌어요</p>` : ''}</div></div>
+<div class="lights-act"><p class="lights-invite">코트디부아르에 <b>기도의 등불</b>을 같이 밝혀 주세요.</p><small class="lights-how">아래 기도제목마다 <b>‘🕯 함께 기도했어요’</b>를 누르면 기도의 등불이 하나씩 밝혀져요.</small></div></div>`;
   }
 
   async function load(id, quiet) {
