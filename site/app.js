@@ -76,7 +76,7 @@ async function toggleReaction(type, id) {
 setInterval(() => { if (!document.hidden) loadCounts(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCounts(); });
 const shareBtn = () => `<button class="reaction" data-action="share">↗ 공유</button>`;
-const ctx = { react: reactBtn, share: shareBtn, prayersExtra: '<div class="wallpaper-cta"><p>계속 기도하고 싶은 분들은<br><b>‘핸드폰 배경화면으로 저장하기’</b>를 누르면<br>매일 기도제목을 보며 함께 기도할 수 있습니다.</p><button class="wallpaper-btn" data-action="wallpaper">📱 핸드폰 배경화면으로 저장하기</button></div>' };
+const ctx = { react: reactBtn, share: shareBtn, prayersExtra: '<div id="lights-root"></div><div class="wallpaper-cta"><p>계속 기도하고 싶은 분들은<br><b>‘핸드폰 배경화면으로 저장하기’</b>를 누르면<br>매일 기도제목을 보며 함께 기도할 수 있습니다.</p><button class="wallpaper-btn" data-action="wallpaper">📱 핸드폰 배경화면으로 저장하기</button></div>' };
 
 // '새 소식 받아보기' was removed from the page on 2026-12-07 (user request); kept here in case it comes back.
 function subscribeHTML() {
@@ -116,6 +116,7 @@ ${R.prayersHTML(l, ctx)}
 <div class="wrap"><div id="notes-root"></div>${archiveHTML(ordered, l)}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
   window.OTBCommunity?.mount(l.id);
   window.OTBNotes?.mount(l.id);
+  window.OTBLights?.mount(l.id);
   window.OTBBgm?.set(l);
   if (countsFor !== l.id) { countsFor = null; loadCounts(); }
 }

@@ -45,72 +45,158 @@
     return lines;
   }
 
-  function layout(g, prayers, k) {
-    const t = Math.round(50 * k), b = Math.round(37 * k), maxW = W - PAD * 2 - 8;
-    const blocks = prayers.map((p, i) => {
-      g.font = `700 ${t}px ${FONT}`;
-      const tl = wrap(g, p.title, maxW - 86 * k);
-      g.font = `400 ${b}px ${FONT}`;
-      const bl = wrap(g, p.body, maxW);
-      return { n: String(i + 1).padStart(2, '0'), tl, bl };
+  const cover = (g, bmp, x, y, w, h, fy = 0.5) => {
+    if (!bmp) return;
+    const s = Math.max(w / bmp.width, h / bmp.height), dw = bmp.width * s, dh = bmp.height * s;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.drawImage(bmp, x + (w - dw) / 2, y + (h - dh) * fy, dw, dh); g.restore();
+  };
+  const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const monthOf = l => { const ym = String(l.date || '').slice(0, 7).split('-'); return ym.length === 2 ? `${ym[0]}년 ${Number(ym[1])}월` : ''; };
+  const prayersOf = l => (l.prayers || []).map(p => ({ title: String(p.title || '').trim(), body: String(p.body || '').replace(/\s+/g, ' ').trim() })).filter(p => p.title || p.body);
+  const shadow = (g, on) => { g.shadowColor = on ? 'rgba(0,0,0,.35)' : 'transparent'; g.shadowBlur = on ? 18 : 0; g.shadowOffsetY = on ? 2 : 0; };
+  const GOLD = '#e9c98f', DEEP = '#0f2e2c';
+
+  // 형광펜 자국: 살짝 기울고 끝이 고르지 않게 (2026-12-09 요청: 하이라이트)
+  function highlight(g, x, y, w, h) {
+    g.save(); g.globalAlpha = .55; g.fillStyle = '#e9b45f';
+    g.beginPath();
+    g.moveTo(x + 6, y + 6); g.quadraticCurveTo(x + w * .5, y - 2, x + w, y + 2);
+    g.lineTo(x + w - 8, y + h - 2); g.quadraticCurveTo(x + w * .5, y + h + 6, x, y + h);
+    g.closePath(); g.fill();
+    g.globalAlpha = .25; g.fillRect(x + w - 10, y + 6, 14, h - 10);
+    g.restore();
+  }
+  // 손으로 쓱 그린 별 (조금 날림): 꼭짓점을 흔들고 두 번 겹쳐 그림
+  function sketchStar(g, cx, cy, R) {
+    let t = 7;
+    const j = () => { t = (t * 16807) % 2147483647; return (t / 2147483647 - .5) * R * .22; };
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5 - .2, r = i % 2 ? R * .42 : R;
+      pts.push([cx + Math.cos(a) * r + j(), cy + Math.sin(a) * r + j()]);
+    }
+    g.save(); g.strokeStyle = '#ffd98a'; g.lineCap = 'round'; g.lineJoin = 'round';
+    [[0, 0, 4.5], [2.5, -1.5, 2.2]].forEach(([dx, dy, lw]) => {
+      g.lineWidth = lw; g.beginPath(); g.moveTo(pts[0][0] + dx, pts[0][1] + dy);
+      pts.slice(1).forEach(p => g.lineTo(p[0] + dx + j() * .3, p[1] + dy + j() * .3));
+      g.lineTo(pts[0][0] + dx + 6, pts[0][1] + dy + 4); // 끝이 살짝 넘침
+      g.stroke();
     });
-    const tLH = t * 1.3, bLH = b * 1.55, gap = 58 * k;
-    const h = blocks.reduce((s, x) => s + x.tl.length * tLH + 14 * k + x.bl.length * bLH, 0) + gap * (blocks.length - 1);
-    return { blocks, t, b, tLH, bLH, gap, h };
+    // 반짝임 두 줄
+    g.lineWidth = 3.5; g.beginPath();
+    g.moveTo(cx + R * 1.25, cy - R * .95); g.lineTo(cx + R * 1.55, cy - R * 1.25);
+    g.moveTo(cx + R * 1.35, cy - R * .45); g.lineTo(cx + R * 1.75, cy - R * .5);
+    g.stroke(); g.restore();
   }
 
-  async function build(l, photoUrl) {
-    const fontsReady = document.fonts ? Promise.all([document.fonts.load(`700 50px ${FONT}`, '기도'), document.fonts.load(`400 37px ${FONT}`, '기도')]).catch(() => {}) : null;
+  // ① 제목만 크게 — 사진이 주인공, 글은 짧고 크게
+  function drawMinimal(g, l, bmp) {
+    g.fillStyle = DEEP; g.fillRect(0, 0, W, H);
+    cover(g, bmp, 0, 0, W, H);
+    let gr = g.createLinearGradient(0, 0, 0, 560); gr.addColorStop(0, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, 560);
+    gr = g.createLinearGradient(0, 1150, 0, H); gr.addColorStop(0, 'rgba(10,30,29,0)'); gr.addColorStop(.35, 'rgba(10,30,29,.55)'); gr.addColorStop(1, 'rgba(10,30,29,.82)');
+    g.fillStyle = gr; g.fillRect(0, 1150, W, H - 1150);
+    const ps = prayersOf(l), x = 110;
+    g.textBaseline = 'alphabetic'; shadow(g, true);
+    let y = H - 330 - ps.length * 128 - 210;
+    g.fillStyle = GOLD; g.font = `600 30px ${FONT}`; g.letterSpacing = '6px';
+    g.fillText('PRAY WITH US', x, y); g.letterSpacing = '0px';
+    y += 92; g.font = `700 68px ${FONT}`;
+    const head = '함께 기도해 주세요', hw = g.measureText(head).width;
+    shadow(g, false); highlight(g, x - 14, y - 34, hw + 30, 44);
+    shadow(g, true); g.fillStyle = '#fff'; g.fillText(head, x, y);
+    shadow(g, false); sketchStar(g, x + hw + 66, y - 66, 40);
+    shadow(g, true);
+    y += 50; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, y, 70, 3);
+    y += 110;
+    ps.forEach((p, i) => {
+      g.fillStyle = GOLD; g.font = `300 46px ${FONT}`; g.fillText(String(i + 1).padStart(2, '0'), x, y);
+      g.fillStyle = '#fff'; g.font = `600 54px ${FONT}`;
+      const t = wrap(g, p.title, W - x - 120 - 90)[0] || '';
+      g.fillText(t, x + 100, y);
+      y += 128;
+    });
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.font = `500 26px ${FONT}`; g.letterSpacing = '2px';
+    g.fillText(`${monthOf(l)} 기도제목  ·  ONE TO BEYOND`, x, H - 300); g.letterSpacing = '0px';
+  }
+
+  // ② 엽서 — 위는 사진, 아래는 종이 같은 밝은 면에 제목과 내용
+  function drawPostcard(g, l, bmp) {
+    const split = 1240;
+    g.fillStyle = '#f7f2e8'; g.fillRect(0, 0, W, H);
+    cover(g, bmp, 0, 0, W, split + 80, 0.45);
+    const gr = g.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, 'rgba(0,0,0,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, 520);
+    g.fillStyle = '#f7f2e8'; rrect(g, 0, split, W, H - split + 60, 56); g.fill();
+    const ps = prayersOf(l), x = 100, maxW = W - x * 2;
+    g.textBaseline = 'top'; shadow(g, false);
+    let k = 1, blocks, total;
+    const measure = () => {
+      blocks = ps.map(p => { g.font = `400 ${33 * k}px ${FONT}`; return { p, lines: wrap(g, p.body, maxW - 80 * k) }; });
+      total = blocks.reduce((s, b) => s + 50 * k + 12 * k + b.lines.length * 33 * k * 1.55 + 44 * k, 0);
+    };
+    measure();
+    const room = H - 300 - (split + 230);
+    while (total > room && k > 0.72) { k -= 0.03; measure(); }
+    let y = split + 92;
+    g.fillStyle = '#b8742a'; g.font = `700 26px ${FONT}`; g.letterSpacing = '5px';
+    g.fillText(`PRAY WITH US  ·  ${monthOf(l)}`, x, y); g.letterSpacing = '0px';
+    y += 138 - 92 + 46;
+    blocks.forEach((b, i) => {
+      g.fillStyle = '#c98a3d'; g.font = `300 ${50 * k}px ${FONT}`; g.fillText(String(i + 1).padStart(2, '0'), x, y - 4 * k);
+      g.fillStyle = '#1d2b28'; g.font = `700 ${46 * k}px ${FONT}`; g.fillText(b.p.title, x + 80 * k, y);
+      y += 50 * k + 12 * k;
+      g.fillStyle = '#5b625d'; g.font = `400 ${33 * k}px ${FONT}`;
+      b.lines.forEach(s => { g.fillText(s, x + 80 * k, y); y += 33 * k * 1.55; });
+      y += 44 * k;
+    });
+    g.fillStyle = '#9a9a92'; g.font = `500 24px ${FONT}`; g.letterSpacing = '2px';
+    g.fillText('ONE TO BEYOND  ·  ABIDJAN, CÔTE D’IVOIRE', x, H - 270); g.letterSpacing = '0px';
+  }
+
+  // ③ 유리 카드 — 사진 전체 위에 흐린 반투명 카드
+  function drawGlass(g, l, bmp) {
+    g.fillStyle = DEEP; g.fillRect(0, 0, W, H);
+    cover(g, bmp, 0, 0, W, H);
+    const ps = prayersOf(l), cx = 70, cw = W - 140, x = cx + 64, maxW = cw - 128 - 74;
+    let k = 1, blocks, total;
+    const measure = () => {
+      blocks = ps.map(p => { g.font = `400 ${32 * k}px ${FONT}`; return { p, lines: wrap(g, p.body, maxW) }; });
+      total = 170 + blocks.reduce((s, b) => s + 48 * k + 10 * k + b.lines.length * 32 * k * 1.5 + 40 * k, 0) + 30;
+    };
+    measure();
+    while (total > H - 300 - 1020 && k > 0.72) { k -= 0.03; measure(); }
+    const cy = H - 300 - total;
+    // 흐린 유리: 카드 자리만 사진을 흐리게 다시 그림
+    g.save(); rrect(g, cx, cy, cw, total, 48); g.clip();
+    if (bmp && 'filter' in g) { g.filter = 'blur(28px)'; cover(g, bmp, -40, -40, W + 80, H + 80); g.filter = 'none'; }
+    g.fillStyle = 'rgba(12,32,30,.48)'; g.fillRect(cx, cy, cw, total);
+    g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; rrect(g, cx + 1, cy + 1, cw - 2, total - 2, 47); g.stroke();
+    g.textBaseline = 'top'; shadow(g, false);
+    let y = cy + 64;
+    g.fillStyle = GOLD; g.font = `600 26px ${FONT}`; g.letterSpacing = '5px';
+    g.fillText(`PRAY WITH US  ·  ${monthOf(l)}`, x, y); g.letterSpacing = '0px';
+    y += 106;
+    blocks.forEach((b, i) => {
+      g.fillStyle = GOLD; g.font = `300 ${48 * k}px ${FONT}`; g.fillText(String(i + 1).padStart(2, '0'), x, y - 4 * k);
+      g.fillStyle = '#fff'; g.font = `700 ${44 * k}px ${FONT}`; g.fillText(b.p.title, x + 74, y);
+      y += 48 * k + 10 * k;
+      g.fillStyle = 'rgba(255,255,255,.82)'; g.font = `400 ${32 * k}px ${FONT}`;
+      b.lines.forEach(s => { g.fillText(s, x + 74, y); y += 32 * k * 1.5; });
+      y += 40 * k;
+    });
+  }
+
+  const STYLES = { minimal: drawMinimal, postcard: drawPostcard, glass: drawGlass };
+  async function build(l, photoUrl, style = 'minimal') {
+    const fontsReady = document.fonts ? Promise.all(['300 46px', '400 33px', '600 54px', '700 68px'].map(f => document.fonts.load(`${f} ${FONT}`, '기도 PRAY'))).catch(() => {}) : null;
     const [bmp] = await Promise.all([photoUrl ? loadBitmap(photoUrl).catch(() => null) : null, fontsReady]);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
-
-    // 배경 사진 (화면 가득, 가운데 맞춤)
-    g.fillStyle = '#123c3a'; g.fillRect(0, 0, W, H);
-    if (bmp) {
-      const s = Math.max(W / bmp.width, H / bmp.height), dw = bmp.width * s, dh = bmp.height * s;
-      g.drawImage(bmp, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    }
-    // 위: 시계가 잘 보이게 살짝, 아래: 글이 잘 읽히게 짙게
-    let gr = g.createLinearGradient(0, 0, 0, 620);
-    gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, W, 620);
-
-    const prayers = (l.prayers || []).map(p => ({ title: String(p.title || '').trim(), body: String(p.body || '').replace(/\s+/g, ' ').trim() })).filter(p => p.title || p.body);
-    // 글 자리: 잠금화면 시계 아래(약 40%)부터 아래 손전등·카메라 버튼 위(아래 300px)까지
-    const top = 1000, bottom = H - 300;
-    let k = 1, L = layout(g, prayers, k);
-    while (L.h + 190 > bottom - top && k > 0.6) { k -= 0.04; L = layout(g, prayers, k); }
-    const y0 = Math.max(top, bottom - L.h - 190);
-
-    gr = g.createLinearGradient(0, y0 - 420, 0, H);
-    gr.addColorStop(0, 'rgba(8,24,23,0)'); gr.addColorStop(0.3, 'rgba(8,24,23,.62)'); gr.addColorStop(1, 'rgba(8,24,23,.86)');
-    g.fillStyle = gr; g.fillRect(0, y0 - 420, W, H - y0 + 420);
-
-    g.textBaseline = 'top';
-    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 12; g.shadowOffsetY = 2;
-    let y = y0;
-    const ym = String(l.date || '').slice(0, 7).split('-');
-    g.fillStyle = '#e9c98f';
-    g.font = `600 ${Math.round(30 * Math.max(k, .8))}px ${FONT}`;
-    g.fillText(`PRAY WITH US${ym.length === 2 ? `  ·  ${ym[0]}년 ${Number(ym[1])}월 기도제목` : ''}`, PAD, y);
-    y += 110 * Math.max(k, .8);
-
-    L.blocks.forEach((x, i) => {
-      g.fillStyle = '#e9c98f'; g.font = `300 ${L.t}px ${FONT}`;
-      g.fillText(x.n, PAD, y);
-      g.fillStyle = '#ffffff'; g.font = `700 ${L.t}px ${FONT}`;
-      x.tl.forEach((s, j) => g.fillText(s, PAD + 86 * k, y + j * L.tLH));
-      y += x.tl.length * L.tLH + 14 * k;
-      g.fillStyle = 'rgba(255,255,255,.9)'; g.font = `400 ${L.b}px ${FONT}`;
-      x.bl.forEach(s => { g.fillText(s, PAD, y); y += L.bLH; });
-      if (i < L.blocks.length - 1) y += L.gap;
-    });
-
-    g.fillStyle = 'rgba(255,255,255,.6)';
-    g.font = `500 ${Math.round(26 * Math.max(k, .8))}px ${FONT}`;
-    g.fillText('ONE TO BEYOND  ·  ABIDJAN, CÔTE D’IVOIRE', PAD, Math.min(y + 70 * k, H - 250));
-
+    (STYLES[style] || drawMinimal)(g, l, bmp);
     return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.9));
   }
 
@@ -130,5 +216,5 @@
     return 'downloaded';
   }
 
-  window.OTBWallpaper = { photosOf, build, save, isPhone };
+  window.OTBWallpaper = { photosOf, build, save, isPhone, STYLES: Object.keys(STYLES) };
 })();

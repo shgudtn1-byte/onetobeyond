@@ -274,3 +274,41 @@ body{letter-spacing:-.01em}
 .notes-pager button.on{background:var(--ink);border-color:var(--ink);color:var(--paper,#fff);font-weight:700}
 .notes-pager button:disabled{opacity:.35;cursor:default}
 .notes-pager .gap{padding:0 2px;color:var(--muted)}
+
+/* 기도의 등불 (2026-12-09) */
+.lights{margin:44px auto 0;max-width:920px}
+.lights-frame{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.28);background:#07131f}
+.lights-sky{display:block;width:100%;height:auto;aspect-ratio:1000/400;min-height:300px}
+.lights-copy{position:absolute;left:0;top:0;right:0;padding:26px 30px;color:#fff;pointer-events:none}
+.lights-copy .eyebrow{color:#e9c98f!important;margin:0 0 6px}
+.lights-copy h3{margin:0 0 10px;font-size:26px;color:#fff;letter-spacing:-.02em}
+.lights-today{margin:0;font-size:17px;color:#fff}
+.lights-today b{color:#ffd98a}
+.lights-total{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.72);word-break:keep-all}
+.lights-total b{color:#fff}
+.lights .lt circle{transform-box:fill-box;transform-origin:center}
+.lights .lt.today circle:last-child{animation:otb-twinkle 3.2s ease-in-out infinite;animation-delay:var(--d)}
+.lights .lt.new{animation:otb-rise 1.8s cubic-bezier(.2,.7,.2,1) both}
+.lights .lt.new circle:first-child{animation:otb-bloom 2.4s ease-out both}
+@keyframes otb-twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes otb-rise{from{transform:translateY(var(--y));opacity:.2}to{transform:none;opacity:1}}
+@keyframes otb-bloom{0%{transform:scale(.3)}60%{transform:scale(2.4)}100%{transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.lights .lt,.lights .lt circle{animation:none!important}}
+.lights-act{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px;text-align:center}
+.lights-btn{border-radius:999px;padding:15px 28px;min-height:54px;font-size:16px;font-weight:700;border:0;background:linear-gradient(180deg,#ffd98a,#e9b45f);color:#2a1d08;box-shadow:0 6px 22px rgba(255,190,90,.35);cursor:pointer}
+.lights-btn:hover{filter:brightness(1.05)}
+.lights-btn.done,.lights-btn:disabled{cursor:default}
+.lights-btn.done{background:rgba(255,217,138,.14);color:#ffd98a;box-shadow:none;border:1px solid rgba(255,217,138,.5)}
+[data-theme="bonjour"] .lights-btn.done{color:#9a6a12;background:#fff7e6}
+.lights-act small{font-size:13px;opacity:.72;max-width:32em;word-break:keep-all}
+.lights-err{margin:0;color:#ff9b8a;font-size:14px}
+.lights-journey{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.lights-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lights-dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(233,201,143,.6);display:block}
+.lights-dots i.on{background:#ffd98a;border-color:#ffd98a;box-shadow:0 0 10px rgba(255,217,138,.8)}
+.lights-dots i.now{outline:2px solid rgba(255,217,138,.45);outline-offset:2px}
+[data-theme="bonjour"] .lights-dots i{border-color:#c9a25a}
+@media(max-width:600px){.lights-copy{padding:18px 20px}.lights-copy h3{font-size:22px}.lights-today{font-size:15px}.lights-sky{min-height:330px}}
+.lights-invite{margin:2px 0 0;font-size:16px;line-height:1.65;word-break:keep-all}
+.lights-invite b{color:#e9b45f}
+[data-theme="bonjour"] .lights-invite b{color:#b8742a}
