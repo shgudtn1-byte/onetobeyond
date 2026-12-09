@@ -55,17 +55,30 @@ ${n.reply ? `<div class="note-reply"><span class="note-reply-from">선교사 가
     const list = c.state === 'loading' ? '<p class="notes-empty">불러오는 중…</p>'
       : c.items.length ? listHTML(c.items)
       : '<p class="notes-empty">첫 번째 한 줄을 남겨 주세요.</p>';
+    // 글을 쓰는 중에 목록이 다시 그려져도 글 상자는 그대로 둠 (2026-12-09: 쓰다가 키보드가 닫히고 끊기던 문제)
+    const form = root.querySelector('form[data-form="note"]');
+    if (form && root.dataset.letter === current) {
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = sending; btn.textContent = sending ? '남기는 중…' : '남기기';
+      form.querySelector('.form-error').textContent = formError;
+      const t = form.querySelector('#note-body');
+      if (t.value !== draft) { t.value = draft; grow(t); }
+      const cnt = form.querySelector('.note-count'); cnt.textContent = `${draft.length} / ${MAX}`; cnt.classList.toggle('near', draft.length > MAX - 30);
+      root.querySelector('.notes-body').innerHTML = list;
+      return;
+    }
+    root.dataset.letter = current;
     root.innerHTML = `<section class="section notes" id="notes" aria-labelledby="notes-title">
 <div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">마음 남기기</h2></div><p>편지를 읽고, 여러분의 사랑의 메세지를<br>선교사님 가정에 전달해주세요^^</p></div>
 <form class="notes-form" data-form="note" novalidate>
-<label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" placeholder="이름" value="${esc(nameDraft ?? savedName())}" required>
-<label class="sr" for="note-body">전하고 싶은 마음</label><textarea id="note-body" name="body" maxlength="${MAX}" rows="2" autocomplete="off" placeholder="전하고 싶은 마음을 적어 주세요 (줄을 바꿔도 돼요)" required>${esc(draft)}</textarea>
+<label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" enterkeyhint="next" placeholder="이름" value="${esc(nameDraft ?? savedName())}" required>
+<label class="sr" for="note-body">전하고 싶은 마음</label><textarea id="note-body" name="body" maxlength="${MAX}" rows="2" autocomplete="off" enterkeyhint="enter" placeholder="전하고 싶은 마음을 적어 주세요 (줄을 바꿔도 돼요)" required>${esc(draft)}</textarea>
 <input class="sr" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn" type="submit" ${sending ? 'disabled' : ''}>${sending ? '남기는 중…' : '남기기'}</button>
 <div class="note-count" aria-live="polite">${draft.length} / ${MAX}</div>
 <div class="form-error" role="alert">${esc(formError)}</div>
 </form>
-${list}</section>`;
+<div class="notes-body">${list}</div></section>`;
     const t = document.getElementById('note-body'); if (t && draft) grow(t);
   }
 
@@ -80,6 +93,7 @@ ${list}</section>`;
   }
 
   async function submit(form) {
+    if (sending) return; // 두 번 눌러 두 번 올라가지 않게
     const d = new FormData(form);
     const name = String(d.get('name') || '').trim(), body = String(d.get('body') || '').trim();
     draft = body;
@@ -109,7 +123,16 @@ ${list}</section>`;
     const top = document.querySelector('.notes-total');
     if (top && top.getBoundingClientRect().top < 70) scrollTo({ top: scrollY + top.getBoundingClientRect().top - 80, behavior: 'instant' });
   });
-  document.addEventListener('submit', ev => { if (ev.target.dataset?.form === 'note') { ev.preventDefault(); submit(ev.target); } });
+  // 이름 칸에서 엔터(휴대폰 ‘다음/이동’)를 누르면 글이 올라가 버리던 문제 → 글 칸으로 넘어가기만 함
+  document.addEventListener('keydown', ev => {
+    if (ev.target.id === 'note-name' && (ev.key === 'Enter' || ev.keyCode === 13)) { ev.preventDefault(); document.getElementById('note-body')?.focus(); }
+  });
+  document.addEventListener('submit', ev => {
+    if (ev.target.dataset?.form !== 'note') return;
+    ev.preventDefault();
+    if (ev.submitter && ev.submitter.type !== 'submit') return;
+    submit(ev.target);
+  });
   // 글 상자는 쓰는 만큼 늘어나고, 몇 자 썼는지 보여 줌. 화면을 다시 그려도 쓰던 이름·글은 그대로.
   const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 320) + 'px'; };
   document.addEventListener('input', ev => {
