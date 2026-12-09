@@ -111,12 +111,6 @@
       g.fillStyle = GOLD; g.font = `300 46px ${FONT}`; g.fillText(String(i + 1).padStart(2, '0'), x, y);
       g.fillStyle = '#fff'; g.font = `600 54px ${FONT}`;
       const t = wrap(g, p.title, W - x - 120 - 90)[0] || '';
-      if (i === 0) { // 1번 기도제목: 형광펜 + 손그림 별 (2026-12-09 요청)
-        const tw = g.measureText(t).width;
-        shadow(g, false); highlight(g, x + 88, y - 26, tw + 26, 40);
-        sketchStar(g, x + 100 + tw + 58, y - 50, 34); shadow(g, true);
-        g.fillStyle = '#fff'; g.font = `600 54px ${FONT}`;
-      }
       g.fillText(t, x + 100, y);
       y += 128;
     });

@@ -164,12 +164,17 @@ ${videos.length ? `<div class="video-list">${videos.map(v => `<figure class="sto
 ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt)}" target="_blank" rel="noopener"><span class="video-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${a(yt)}/hqdefault.jpg" alt="영상 미리보기"><span class="play" aria-hidden="true">▶</span></span><div><strong>${a(l.youtube.title || '영상')}</strong>${l.youtube.description ? `<p>${a(l.youtube.description).replace(/\n/g, '<br>')}</p>` : ''}<span class="video-link">YouTube에서 보기 ↗</span></div></a>` : ''}</section>` : ''}`;
   }
 
+  // 강조한 기도제목: 형광펜 + 손으로 그린 별 (2026-12-09). 관리자 기도제목의 ‘강조’(p.star === '1').
+  // 고르기 전에 공개된 2편은 1번(기도의 무릎)을 강조 — 사용자 요청.
+  const LEGACY_STARS = { 'letter-20261109-4nex': 0 };
+  const starOf = (l, p, i) => p.star !== undefined ? p.star === '1' : LEGACY_STARS[l.id] === i;
+  const HAND_STAR = '<svg class="hand-star" viewBox="0 0 60 52" aria-hidden="true"><path d="M21.1 7.3 L28.8 19.2 L41.7 17.7 L30.4 26.0 L39.5 38.7 L27.1 31.7 L15.6 41.1 L16.8 29.3 L3.2 21.3 L17.1 20.9 L24.1 9.8" stroke-width="2.6"/><path d="M22.8 5.8 L30.6 17.8 L43.2 16.2 L30.9 25.7 L40.3 37.4 L29.2 31.4 L16.6 40.9 L18.2 28.6 L4.1 21.1 L18.7 20.7 L23.1 8.3" stroke-width="1.3" opacity=".8"/><path d="M47 7 L53 2 M49 15 L57 14" stroke-width="2.2"/></svg>';
   function prayersHTML(l, ctx) {
     const a = esc, react = ctx.react || (() => ''), prayers = l.prayers || [];
     if (!prayers.length) return '';
     const ym = String(l.date || '').slice(0, 7).split('-');
-    return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => `<article class="prayer-card"><span class="prayer-number">${pad(i + 1)}</span><h3>${a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`).join('')}</div>${ctx.prayersExtra || ''}<p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
+    return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => { const st = starOf(l, p, i); return `<article class="prayer-card${st ? ' starred' : ''}"><span class="prayer-number">${pad(i + 1)}</span><h3>${st ? `<span class="hl">${a(p.title)}</span>${HAND_STAR}` : a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`; }).join('')}</div>${ctx.prayersExtra || ''}<p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
   }
 
-  window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf, SPACING, DEFAULT_SPACING, spacingOf, spacingStyle };
+  window.OTBRender = { starOf, esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf, SPACING, DEFAULT_SPACING, spacingOf, spacingStyle };
 })();

@@ -232,7 +232,7 @@ ${rich(`sections.${i}.html`, '본문', s.html)}
 <div class="ed-section"><h2>강조 문장</h2>${area('quote', '본문 끝에 크게 보일 한 문장 (선택)', d.quote, 2)}</div>
 
 <div class="ed-section"><h2>기도제목</h2><p class="help">방문자는 각 기도제목에 ‘✧ 아멘’을 누를 수 있어요.</p>
-${d.prayers.map((p, i) => `<div class="block">${blockHead('기도제목 ' + String(i + 1).padStart(2, '0'), 'prayers', i, d.prayers.length)}${field(`prayers.${i}.title`, '제목', p.title, 'maxlength="160"')}${area(`prayers.${i}.body`, '내용', p.body, 3)}</div>`).join('')}
+${d.prayers.map((p, i) => `<div class="block">${blockHead('기도제목 ' + String(i + 1).padStart(2, '0'), 'prayers', i, d.prayers.length)}${field(`prayers.${i}.title`, '제목', p.title, 'maxlength="160"')}<label class="form-label" for="f-star-${i}">강조</label><select id="f-star-${i}" data-k="prayers.${i}.star"><option value="">보통</option><option value="1" ${R.starOf ? (R.starOf(d, p, i) ? 'selected' : '') : ''}>★ 형광펜 + 별로 강조</option></select>${area(`prayers.${i}.body`, '내용', p.body, 3)}</div>`).join('')}
 <button type="button" class="btn secondary small" data-a="blk-add" data-kind="prayers">＋ 기도제목 추가</button>
 ${singlePhoto('wallpaper', '기도제목 배경화면 사진', d.wallpaper, '방문자가 ‘기도제목을 휴대폰 배경화면으로 저장’을 누르면 이 사진 위에 기도제목이 얹혀요. 세로 사진이 잘 어울려요. 비워 두면 대표 사진이 먼저 나오고, 방문자가 ◀ ▶로 다른 편지 사진도 고를 수 있어요.')}</div>
 

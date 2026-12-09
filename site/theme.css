@@ -312,3 +312,11 @@ body{letter-spacing:-.01em}
 .lights-invite{margin:2px 0 0;font-size:16px;line-height:1.65;word-break:keep-all}
 .lights-invite b{color:#e9b45f}
 [data-theme="bonjour"] .lights-invite b{color:#b8742a}
+
+/* 강조한 기도제목: 형광펜 + 손그림 별 (2026-12-09) */
+.prayer-card h3 .hl{background:linear-gradient(transparent 40%,rgba(233,180,95,.62) 40%,rgba(233,180,95,.62) 94%,transparent 94%);padding:0 6px;margin:0 -6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-theme="bonjour"] .prayer-card h3 .hl{background:linear-gradient(transparent 52%,rgba(168,224,115,.75) 52%,rgba(168,224,115,.75) 90%,transparent 90%)}
+.hand-star{display:inline-block;width:42px;height:36px;margin:-18px 0 0 8px;vertical-align:middle;fill:none;stroke:#e9b45f;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-8deg);animation:otb-star 3.6s ease-in-out infinite}
+[data-theme="bonjour"] .hand-star{stroke:#e86a00}
+@keyframes otb-star{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.hand-star{animation:none}}
