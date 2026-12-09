@@ -112,6 +112,42 @@ async function subscribe(form) {
   $('#subscribe')?.scrollIntoView({ block: 'center' });
 }
 
+// 메뉴(#prayers 등)로 이동: 아래쪽 사진이 늦게 뜨면서 페이지 길이가 바뀌어도
+// 목표 섹션에 끝까지 맞춰 줌 (예전엔 중간에서 멈췄다가 끊겨서 내려감)
+function goTo(el) {
+  if (!el) return;
+  // 목표보다 위에 있는 사진을 미리 불러와 높이를 확정
+  document.querySelectorAll('img[loading="lazy"]').forEach(img => { if (img.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) img.loading = 'eager'; });
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const want = () => Math.max(0, el.getBoundingClientRect().top + scrollY - pad);
+  // 페이지가 길고 사진이 많아 부드러운 스크롤은 도중에 멈춤 → 한 번에 이동('instant'는 html의 scroll-behavior:smooth도 무시)
+  scrollTo({ top: want(), behavior: 'instant' });
+  // 사진이 뜨면서 위쪽 높이가 바뀌면 2.5초 동안 자리를 다시 맞춤. 방문자가 직접 스크롤하면 바로 멈춤.
+  let stop = false;
+  const quit = () => { stop = true; };
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, quit, { once: true, passive: true }));
+  let tries = 0;
+  const fix = () => {
+    if (stop) return;
+    const t = want();
+    if (Math.abs(t - scrollY) > 2) scrollTo({ top: t, behavior: 'instant' });
+    if (++tries < 25) setTimeout(fix, 100);
+    else ['wheel', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, quit));
+  };
+  setTimeout(fix, 100);
+}
+
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[href^="#"]');
+  if (!a || a.dataset.action || ev.defaultPrevented) return;
+  const id = a.getAttribute('href').slice(1);
+  const el = id && document.getElementById(id);
+  if (!el) return;
+  ev.preventDefault();
+  history.replaceState(null, '', '#' + id);
+  goTo(el);
+});
+
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-action]');
   if (!b) return;
@@ -119,7 +155,7 @@ document.addEventListener('click', async ev => {
   if (act === 'backdrop') { if (ev.target === b) close(); return; }
   ev.preventDefault();
   if (act === 'close') close();
-  else if (act === 'to-letter') $('#letter').scrollIntoView({ behavior: 'smooth' });
+  else if (act === 'to-letter') goTo($('#letter'));
   else if (act === 'top') scrollTo({ top: 0, behavior: 'smooth' });
   else if (act === 'open-letter') openLetter(id);
   else if (act === 'react') { const t = b.dataset.type; state[t][id] = !state[t][id]; save(); render(); document.querySelector(`[data-action="react"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); }
@@ -162,7 +198,7 @@ loadData()
     const want = new URLSearchParams(location.search).get('letter');
     state.current = DATA.letters.some(l => l.id === want) ? want : null;
     render();
-    try { if (location.hash) document.querySelector(location.hash)?.scrollIntoView(); } catch {}
+    try { if (location.hash) goTo(document.querySelector(location.hash)); } catch {}
     window.OTBCommunity?.afterFirstRender();
   })
   .catch(() => { $('#app').innerHTML = '<p class="noscript">편지를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>'; });
