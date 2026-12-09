@@ -76,7 +76,7 @@ async function toggleReaction(type, id) {
 setInterval(() => { if (!document.hidden) loadCounts(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCounts(); });
 const shareBtn = () => `<button class="reaction" data-action="share">↗ 공유</button>`;
-const ctx = { react: reactBtn, share: shareBtn };
+const ctx = { react: reactBtn, share: shareBtn, prayersExtra: '<div class="wallpaper-cta"><button class="wallpaper-btn" data-action="wallpaper">📱 기도제목을 휴대폰 배경화면으로 저장</button><small>편지 사진 위에 기도제목을 얹어 드려요. 잠금화면에 두고 함께 기도해 주세요.</small></div>' };
 
 // '새 소식 받아보기' was removed from the page on 2026-12-07 (user request); kept here in case it comes back.
 function subscribeHTML() {
@@ -131,6 +131,43 @@ async function downloadDocx(btn) {
     toast('Word 파일을 받았어요. 열어서 인쇄하시면 돼요.');
   } catch { toast('Word 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.'); }
   finally { docxBusy = false; btn.disabled = false; btn.innerHTML = orig; }
+}
+
+// 기도제목 배경화면 (wallpaper.js): 미리보기 → 사진 바꾸기 → 저장
+const WP = { i: 0, list: [], blob: null, url: '', busy: false };
+async function paintWallpaper() {
+  const W = window.OTBWallpaper, box = $('.wp-modal');
+  if (!box) return;
+  const n = WP.list.length;
+  box.querySelector('.wp-prev').innerHTML = '<div class="wp-loading">만드는 중…</div>';
+  box.querySelector('.wp-count').textContent = n > 1 ? `사진 ${WP.i + 1} / ${n}` : '';
+  const want = WP.i;
+  try {
+    const blob = await W.build(letter(), WP.list[WP.i]);
+    if (want !== WP.i || !$('.wp-modal')) return;
+    if (WP.url) URL.revokeObjectURL(WP.url);
+    WP.blob = blob; WP.url = URL.createObjectURL(blob);
+    box.querySelector('.wp-prev').innerHTML = `<img src="${WP.url}" alt="기도제목 배경화면 미리보기">`;
+  } catch { box.querySelector('.wp-prev').innerHTML = '<div class="wp-loading">이 사진으로는 만들지 못했어요. 다른 사진을 골라 주세요.</div>'; }
+}
+function openWallpaper() {
+  if (!window.OTBWallpaper) return;
+  WP.list = window.OTBWallpaper.photosOf(letter()); WP.i = 0; WP.blob = null;
+  const phone = window.OTBWallpaper.isPhone();
+  modal(`<div class="wp-modal"><h2>기도제목 배경화면</h2><div class="wp-prev"></div>
+${WP.list.length > 1 ? '<div class="wp-nav"><button data-action="wp-step" data-step="-1" aria-label="앞 사진">◀</button><span class="wp-count"></span><button data-action="wp-step" data-step="1" aria-label="다음 사진">▶</button></div>' : '<span class="wp-count"></span>'}
+<button class="btn wp-save" data-action="wp-save">${phone ? '배경화면 이미지 저장' : '이미지 내려받기'}</button>
+<p class="help">${phone ? '‘이미지 저장’을 누르면 사진 앱에 들어가요. 사진 앱에서 이 사진을 열고 <b>공유 → 배경화면으로 사용</b>(아이폰) 또는 <b>⋮ → 배경화면으로 설정</b>(안드로이드)을 누르세요. 저장 창이 안 뜨면 위 그림을 길게 눌러 저장해도 돼요.' : '휴대폰으로 이 페이지를 열면 바로 사진 앱에 저장할 수 있어요.'}</p></div>`, '기도제목 배경화면');
+  paintWallpaper();
+}
+async function saveWallpaper(btn) {
+  if (!WP.blob || WP.busy) return;
+  WP.busy = true; btn.disabled = true;
+  try {
+    const r = await window.OTBWallpaper.save(WP.blob, `기도제목 배경화면 No.${letter().issue}.jpg`);
+    if (r === 'downloaded') toast('배경화면 이미지를 받았어요.');
+  } catch { toast('저장하지 못했어요. 그림을 길게 눌러 저장해 주세요.'); }
+  finally { WP.busy = false; btn.disabled = false; }
 }
 
 function modal(html, label) {
@@ -218,6 +255,9 @@ document.addEventListener('click', async ev => {
   else if (act === 'open-letter') openLetter(id);
   else if (act === 'react') toggleReaction(b.dataset.type, id);
   else if (act === 'docx') await downloadDocx(b);
+  else if (act === 'wallpaper') openWallpaper();
+  else if (act === 'wp-step') { const n = WP.list.length; WP.i = (WP.i + Number(b.dataset.step) + n) % n; paintWallpaper(); }
+  else if (act === 'wp-save') await saveWallpaper(b);
   else if (act === 'size') { state.size = Math.max(16, Math.min(24, state.size + Number(b.dataset.step))); save(); render(); }
   else if (act === 'share') await share();
   else if (act === 'photo') modal(`<img src="${esc(b.dataset.src)}" alt="${esc(b.dataset.caption)}">${b.dataset.caption ? `<p class="help">${esc(b.dataset.caption)}</p>` : ''}`, '사진 크게 보기');

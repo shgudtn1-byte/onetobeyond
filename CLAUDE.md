@@ -30,3 +30,4 @@
 - 메뉴 이동은 app.js goTo(): 부드러운 스크롤 대신 바로 이동 + 사진 로딩으로 밀리면 2.5초간 자리 맞춤.
 - 카톡 미리보기: index.html og:* + site/assets/share.jpg(1200×630). 제목·설명은 2편 기준으로 직접 써 둠 → 새 편지 내면 바꾸기. 카톡 캐시는 developers.kakao.com/tool/debugger/sharing 에서 초기화.
 - 2026-12-09 onetobeyond.org를 이 프로젝트로 옮기고 공개(Public)로 바꿈 (원규 님이 옛 프로젝트에서 빼고 www CNAME을 onetobeyond.netlify.app로 바꿈).
+- 기도제목 배경화면 (2026-12-09): 기도제목 아래 ‘📱 기도제목을 휴대폰 배경화면으로 저장’ → site/wallpaper.js가 1170×2532 JPEG을 브라우저에서 그림(사진 위 기도제목, 시계 자리 비움). 사진 순서는 data.wallpaper(관리자 기도제목 칸 아래 ‘기도제목 배경화면 사진’) → 대표 → 본문 옆 → 이야기 → 갤러리, 방문자가 ◀ ▶로 바꿈. 휴대폰은 공유 창(이미지 저장), 컴퓨터는 내려받기.

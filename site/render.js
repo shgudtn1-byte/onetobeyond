@@ -168,7 +168,7 @@ ${yt ? `<a class="music video-card" href="https://www.youtube.com/watch?v=${a(yt
     const a = esc, react = ctx.react || (() => ''), prayers = l.prayers || [];
     if (!prayers.length) return '';
     const ym = String(l.date || '').slice(0, 7).split('-');
-    return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => `<article class="prayer-card"><span class="prayer-number">${pad(i + 1)}</span><h3>${a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`).join('')}</div><p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
+    return `<section class="prayer-section" id="prayers"><div class="prayer-inner"><div class="section-head"><div><div class="eyebrow">PRAY WITH US</div><h2>이 기도에, 함께해 주세요.</h2></div><p>${ym.length === 2 ? a(ym[0] + '년 ' + Number(ym[1]) + '월 ') : ''}기도제목<br>‘아멘’으로 마음을 모아주세요.</p></div><div class="prayer-grid">${prayers.map((p, i) => `<article class="prayer-card"><span class="prayer-number">${pad(i + 1)}</span><h3>${a(p.title)}</h3><p>${a(p.body)}</p>${react('amens', l.id + ':prayer:' + i, '아멘')}</article>`).join('')}</div>${ctx.prayersExtra || ''}<p class="prayer-note">여러분의 기도가 이곳의 하루를 지탱합니다.</p></div></section>`;
   }
 
   window.OTBRender = { esc, sanitize, textToHtml, youtubeId, safeUrl, letterHTML, prayersHTML, THEMES, DEFAULT_THEME, themeOf, SPACING, DEFAULT_SPACING, spacingOf, spacingStyle };
