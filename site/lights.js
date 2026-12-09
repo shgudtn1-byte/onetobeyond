@@ -26,7 +26,7 @@
     const r = () => { t ^= t << 13; t >>>= 0; t ^= t >> 17; t ^= t << 5; t >>>= 0; return t / 4294967296; };
     let x, y, tries = 0;
     do { x = 20 + r() * 960; y = 18 + Math.pow(r(), 0.8) * 255; } // 글자(왼쪽 위)·달 자리는 피함
-    while (tries++ < 8 && ((x < 400 && y < 125) || (Math.hypot(x - 860, y - 70) < 48)));
+    while (tries++ < 12 && ((x < 470 && y < 150) || (Math.hypot(x - 860, y - 70) < 48)));
     return { x, y, s: 2.2 + r() * 2.6, d: (r() * 4).toFixed(2) };
   }
 
