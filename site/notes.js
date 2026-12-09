@@ -6,9 +6,9 @@
   const R = window.OTBRender, esc = R.esc;
   const sb = window.OTBSupabase('otb-notes-unused');
   const NAME_KEY = 'onetobeyond-note-name';
-  const MAX = 120;
+  const MAX = 500; // 2026-12-09: 120자에서 끊겨 두 번 나눠 쓰는 분들이 있어 늘림 (supabase/2026-12-notes-500.sql)
   const cache = {}; // letterId -> { items, state: 'loading'|'ready'|'off' }
-  let current = null, sending = false, formError = '', draft = '';
+  let current = null, sending = false, formError = '', draft = '', nameDraft = null;
 
   const savedName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch { return ''; } };
   const rememberName = n => { try { localStorage.setItem(NAME_KEY, n); } catch {} };
@@ -39,13 +39,15 @@ ${n.reply ? `<div class="note-reply"><span class="note-reply-from">선교사 가
     root.innerHTML = `<section class="section notes" id="notes" aria-labelledby="notes-title">
 <div class="section-head"><div><div class="eyebrow">ONE LINE</div><h2 id="notes-title">마음 남기기</h2></div><p>편지를 읽고, 여러분의 사랑의 메세지를<br>선교사님 가정에 전달해주세요^^</p></div>
 <form class="notes-form" data-form="note" novalidate>
-<label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" placeholder="이름" value="${esc(savedName())}" required>
-<label class="sr" for="note-body">전하고 싶은 마음</label><input id="note-body" name="body" maxlength="${MAX}" autocomplete="off" placeholder="전하고 싶은 마음 (120자까지)" value="${esc(draft)}" required>
+<label class="sr" for="note-name">이름</label><input id="note-name" name="name" maxlength="20" autocomplete="name" placeholder="이름" value="${esc(nameDraft ?? savedName())}" required>
+<label class="sr" for="note-body">전하고 싶은 마음</label><textarea id="note-body" name="body" maxlength="${MAX}" rows="2" autocomplete="off" placeholder="전하고 싶은 마음을 적어 주세요 (줄을 바꿔도 돼요)" required>${esc(draft)}</textarea>
 <input class="sr" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn" type="submit" ${sending ? 'disabled' : ''}>${sending ? '남기는 중…' : '남기기'}</button>
+<div class="note-count" aria-live="polite">${draft.length} / ${MAX}</div>
 <div class="form-error" role="alert">${esc(formError)}</div>
 </form>
 ${list}</section>`;
+    const t = document.getElementById('note-body'); if (t && draft) grow(t);
   }
 
   async function load(id) {
@@ -72,7 +74,7 @@ ${list}</section>`;
       const newId = await sb.api('/rest/v1/rpc/add_letter_note', { method: 'POST', body: JSON.stringify({ p_letter: id, p_name: name, p_body: body }) });
       rememberName(name);
       if (newId) cache[id].items.unshift({ id: newId, name, body, reply: null, hearted: false, created_at: new Date().toISOString() });
-      draft = '';
+      draft = ''; nameDraft = null;
     } catch (e) {
       formError = /too many/.test(e.message) ? '지금 글이 많이 올라오고 있어요. 1분 뒤에 다시 남겨 주세요.' : '남기지 못했어요. 잠시 후 다시 시도해 주세요.';
     }
@@ -81,7 +83,15 @@ ${list}</section>`;
   }
 
   document.addEventListener('submit', ev => { if (ev.target.dataset?.form === 'note') { ev.preventDefault(); submit(ev.target); } });
-  document.addEventListener('input', ev => { if (ev.target.id === 'note-body') draft = ev.target.value; });
+  // 글 상자는 쓰는 만큼 늘어나고, 몇 자 썼는지 보여 줌. 화면을 다시 그려도 쓰던 이름·글은 그대로.
+  const grow = t => { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 320) + 'px'; };
+  document.addEventListener('input', ev => {
+    if (ev.target.id === 'note-body') {
+      draft = ev.target.value; grow(ev.target);
+      const c = document.querySelector('.note-count'); if (c) { c.textContent = `${draft.length} / ${MAX}`; c.classList.toggle('near', draft.length > MAX - 30); }
+    }
+    if (ev.target.id === 'note-name') nameDraft = ev.target.value;
+  });
 
   window.OTBNotes = {
     mount(letterId) {

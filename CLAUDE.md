@@ -15,7 +15,7 @@
 - 글·사진·주소록 수정은 관리자 화면(/admin)에서 합니다. 코드는 디자인이나 기능을 바꿀 때만 고칩니다.
 - 비밀값(접속 코드, service_role 키, Resend 키, Google client secret)은 절대 커밋하지 않습니다. `config.js`의 publishable key는 공개용이라 괜찮습니다.
 - 인계 시점의 zip은 사이트에 올라간 버전보다 조금 더 새로웠습니다 (`render.js`의 data:image 허용, `community.js`의 Google 로그인 준비 확인). 다음 배포 때 이 변경도 함께 올라갑니다.
-- 한 줄 마음 (2026-12): 편지 아래 방문자가 로그인 없이 이름+한 줄(120자)을 남기고 모두가 읽음. 표 `letter_notes`, 방문자는 `add_letter_note()` RPC로만 씀(길이 검사·도배 방지). 공개 화면 `site/notes.js`(표가 없거나 실패하면 조용히 숨김), 관리자 탭 ‘한 줄 마음’에서 답글·하트·숨기기·삭제. SQL은 `supabase/2026-12-letter-notes.sql`(schema.sql에도 포함) — Supabase SQL Editor에서 실행해야 켜짐.
+- 한 줄 마음 (2026-12): 편지 아래 방문자가 로그인 없이 이름+글(2026-12-09부터 500자·여러 줄, supabase/2026-12-notes-500.sql)을 남기고 모두가 읽음. 표 `letter_notes`, 방문자는 `add_letter_note()` RPC로만 씀(길이 검사·도배 방지). 공개 화면 `site/notes.js`(표가 없거나 실패하면 조용히 숨김), 관리자 탭 ‘한 줄 마음’에서 답글·하트·숨기기·삭제. SQL은 `supabase/2026-12-letter-notes.sql`(schema.sql에도 포함) — Supabase SQL Editor에서 실행해야 켜짐.
 - 마음 나눔(Google 로그인, community.js)은 2026-12-06 사용자 요청으로 꺼짐: 공개 화면 섹션·메뉴·관리자 탭 제거, index.html에서 스크립트 빼기. 파일과 DB의 posts 표는 그대로 남겨 둠. 방문자 글은 ‘한 줄 마음’ 하나로 통일.
 - ‘새 소식 받아보기’(이메일 구독) 섹션은 2026-12-07 사용자 요청으로 공개 화면에서 뺌. app.js의 subscribeHTML과 DB의 subscribe() 함수는 남겨 둠.
 - 짧은 영상 (2026-12): 관리자 ‘영상’ 칸의 ‘＋ 휴대폰 영상 올리기’(편지 data.videos → ‘일상에 스며든 은혜’에 표시)와, 이야기 사진 칸·갤러리의 같은 버튼. 항목은 {url, caption, kind:'video'}이고 render.js의 videoTag로 <video> 표시(#t=0.1로 첫 장면). 저장소 media 버킷은 50MB·video/mp4·quicktime·webm 허용 — `supabase/2026-12-videos.sql`. CSP에 media-src 추가. 아이폰 HEVC(.mov)는 일부 안드로이드/윈도 크롬에서 안 나올 수 있음.
