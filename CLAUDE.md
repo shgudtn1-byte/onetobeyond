@@ -6,7 +6,7 @@
 - 사용자에게는 항상 한국어로 답합니다.
 - 정적 사이트(빌드 없음): `site/`가 배포 단위.
 - 배포: `main`에 push하면 형수님 Netlify 프로젝트 `onetobeyond`(https://onetobeyond.netlify.app, 팀 hyeongsu-roh)에 자동 배포됩니다. Publish directory = `site`, 빌드 명령 없음.
-- 2026-11-29 기준 onetobeyond.org 도메인은 아직 원규 님의 옛 Netlify 프로젝트 `moonlit-fox-8252c4`에 붙어 있습니다. 도메인을 새 프로젝트로 옮기기 전까지는 push해도 onetobeyond.org는 바뀌지 않습니다.
+- onetobeyond.org는 2026-12-09부터 이 프로젝트(onetobeyond)에 붙어 있고 공개 상태예요. push하면 바로 onetobeyond.org가 바뀝니다.
 - 데이터: Supabase `tmsvplpommtdxvhyqusw` (스키마 `supabase/schema.sql`, RLS로 권한 검사).
 - 디자인은 **편지마다** 고릅니다 (편지 data의 `theme`). `lagune`(라군, 깊은 청록·큰 표지 사진, 기본값)과 `bonjour`(봉주르, 연두색·손글씨 로고, 첫 편지). 규칙은 `site/render.js`의 `THEMES`/`themeOf` — `theme`이 없으면 `LEGACY_THEMES`(first-letter → bonjour), 그다음 라군. CSS는 `site/theme.css`에서 `[data-theme="…"]`로 나뉘고, 공개 화면은 `<body>`, 관리자 미리보기는 `.preview-shell`에 붙습니다. 관리자 편집 화면 맨 위 ‘디자인’에서 고릅니다. 새 디자인을 추가하면 THEMES와 theme.css 둘 다에 넣으세요.
 - 글꼴은 프리텐다드(`site/assets/fonts/pretendard`, 자체 호스팅), 봉주르 로고만 Kaushan Script. 한국어는 `word-break: keep-all`. `design-package/DESIGN-SYSTEM.md`의 오프화이트 규칙은 예전 기준이라 theme.css가 우선입니다. 후원·결제 기능은 넣지 않습니다.
@@ -25,3 +25,8 @@
 - 글쓰기 칸 도구 막대: B · U · I(기울임, <em>) · 크기(숫자 px 12~36 → <span style="font-size:Npx">, sanitize는 10~48px만 허용) · 색 · 줄 간격 · 정렬(선택 상자 하나에 왼쪽·가운데·오른쪽). 들여쓰기 버튼은 2026-12-07 요청으로 뺌.
 - 글쓰기 칸에서 Tab = 커서 자리에 빈칸 4개(&nbsp;) 넣기(한글 프로그램식 들여쓰기), Shift+Tab = 바로 앞 빈칸 지우기. 공개 화면은 pre-line이라 &nbsp;가 그대로 보임.
 - 배경음악 (2026-12-07): 편지 data.bgm = {url, title}. 공개 화면 site/bgm.js — 브라우저 자동재생 제한 때문에 방문자가 화면을 처음 누를 때 시작(pointerup/touchend/keydown), 오른쪽 아래 ‘음악 끄기/켜기’ 버튼, 끈 선택은 localStorage 'onetobeyond-bgm-off'에 기억, 영상 재생 시 멈춤, 탭을 떠나면 멈췄다 돌아오면 이어서. 관리자 ‘줄 간격’ 아래 ‘배경음악 (BGM)’에서 mp3/m4a(20MB) 올리기. media 버킷 audio 허용 SQL: supabase/2026-12-bgm.sql.
+- Word로 받기 (2026-12-09): 공개 화면 ‘기도편지 모아보기’ 옆 버튼 → site/docx.js가 브라우저에서 .docx(zip, 라이브러리 없음)를 만들어 내려받게 함. 글·서식(굵게/기울임/색/크기/정렬)·사진(최대 1600px JPEG로 다시 저장)·기도제목·갤러리, A4. 영상은 ‘사이트에서 볼 수 있어요’ 문구만. 프린트해서 나눠 주려는 분들 요청.
+- 하트·아멘 갯수 (2026-12-09): 모든 방문자가 함께 보는 숫자. 표 `reactions`(key, letter_id, count), 방문자는 `react(p_letter,p_key,±1)` RPC로만 바꿈. 누가 눌렀는지는 각자 브라우저(localStorage)만 기억. 30초마다/탭으로 돌아올 때 새로 불러옴. 표가 없으면 예전처럼 내 것(0/1)만 보임. SQL: supabase/2026-12-reactions.sql (schema.sql에도 포함). 하트 버튼은 2026-12-09 요청으로 크게(theme.css 맨 아래).
+- 메뉴 이동은 app.js goTo(): 부드러운 스크롤 대신 바로 이동 + 사진 로딩으로 밀리면 2.5초간 자리 맞춤.
+- 카톡 미리보기: index.html og:* + site/assets/share.jpg(1200×630). 제목·설명은 2편 기준으로 직접 써 둠 → 새 편지 내면 바꾸기. 카톡 캐시는 developers.kakao.com/tool/debugger/sharing 에서 초기화.
+- 2026-12-09 onetobeyond.org를 이 프로젝트로 옮기고 공개(Public)로 바꿈 (원규 님이 옛 프로젝트에서 빼고 www CNAME을 onetobeyond.netlify.app로 바꿈).

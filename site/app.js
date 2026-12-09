@@ -24,13 +24,57 @@ const letter = () => letters().find(l => l.id === state.current) || letters().fi
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ likes: state.likes, amens: state.amens, size: state.size })); } catch {} }
 function toast(t) { clearTimeout(toastTimer); $('#toast-root').innerHTML = '<div class="toast" role="status">' + esc(t) + '</div>'; toastTimer = setTimeout(() => $('#toast-root').innerHTML = '', 4000); }
 
+// 하트·아멘 갯수: 모든 방문자가 함께 보는 숫자 (Supabase reactions 표, 2026-12-09).
+// 누가 눌렀는지는 각자 브라우저(state.likes/amens)가 기억 → 한 사람이 한 번만 +1.
+// 표가 아직 없거나 연결이 안 되면 예전처럼 내 것만(0/1) 보여 줌.
+const counts = {};
+let countsFor = null; // 갯수를 불러온 편지 id
+const countOf = (type, id) => countsFor ? (counts[type + ':' + id] || 0) : (state[type][id] ? 1 : 0);
 function reactBtn(type, id, label) {
   const active = !!state[type][id];
   const icon = type === 'likes' ? (active ? '♥' : '♡') : (active ? '✓' : '✧');
   const text = active && type === 'amens' ? '함께 기도했어요' : label;
-  if (!label) return `<button class="reaction heart-only ${active ? 'active' : ''}" data-action="react" data-type="${type}" data-id="${esc(id)}" aria-pressed="${active}" aria-label="하트">${icon}</button>`;
-  return `<button class="reaction ${active ? 'active' : ''}" data-action="react" data-type="${type}" data-id="${esc(id)}" aria-pressed="${active}">${icon} ${esc(text)} <span>${active ? 1 : 0}</span></button>`;
+  const n = countOf(type, id);
+  if (!label) return `<button class="reaction heart-only ${active ? 'active' : ''}" data-action="react" data-type="${type}" data-id="${esc(id)}" aria-pressed="${active}" aria-label="하트 ${n}개"><b class="ic">${icon}</b><span class="n">${n || ''}</span></button>`;
+  return `<button class="reaction ${active ? 'active' : ''}" data-action="react" data-type="${type}" data-id="${esc(id)}" data-label="${esc(label)}" aria-pressed="${active}"><b class="ic">${icon}</b> <i class="t">${esc(text)}</i> <span class="n">${n}</span></button>`;
 }
+// 화면 전체를 다시 그리지 않고 버튼만 바꿈 (스크롤·입력 중인 글 그대로)
+function paintReactions() {
+  document.querySelectorAll('[data-action="react"]').forEach(b => {
+    const type = b.dataset.type, id = b.dataset.id, label = b.dataset.label || '';
+    const tmp = document.createElement('div'); tmp.innerHTML = reactBtn(type, id, label);
+    const nb = tmp.firstChild;
+    b.className = nb.className; b.innerHTML = nb.innerHTML; b.setAttribute('aria-pressed', nb.getAttribute('aria-pressed'));
+    if (nb.hasAttribute('aria-label')) b.setAttribute('aria-label', nb.getAttribute('aria-label'));
+  });
+}
+async function loadCounts() {
+  if (!sb.enabled || !DATA) return;
+  const lid = letter().id;
+  try {
+    const rows = await sb.api('/rest/v1/reactions?select=key,count&letter_id=eq.' + encodeURIComponent(lid));
+    if (letter().id !== lid) return;
+    Object.keys(counts).forEach(k => delete counts[k]);
+    (rows || []).forEach(r => { counts[r.key] = r.count; });
+    countsFor = lid;
+    paintReactions();
+  } catch {}
+}
+async function toggleReaction(type, id) {
+  const on = !state[type][id];
+  state[type][id] = on; save();
+  const key = type + ':' + id, lid = letter().id;
+  if (countsFor === lid) counts[key] = Math.max(0, (counts[key] || 0) + (on ? 1 : -1));
+  paintReactions();
+  if (countsFor !== lid) return;
+  try {
+    const n = await sb.api('/rest/v1/rpc/react', { method: 'POST', body: JSON.stringify({ p_letter: lid, p_key: key, p_delta: on ? 1 : -1 }) });
+    if (typeof n === 'number' && countsFor === lid) { counts[key] = n; paintReactions(); }
+  } catch {}
+}
+// 다른 사람이 누른 것도 30초마다 반영 (화면을 보고 있을 때만)
+setInterval(() => { if (!document.hidden) loadCounts(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCounts(); });
 const shareBtn = () => `<button class="reaction" data-action="share">↗ 공유</button>`;
 const ctx = { react: reactBtn, share: shareBtn };
 
@@ -66,13 +110,27 @@ function render() {
   const ordered = DATA.order.map(id => letters().find(x => x.id === id)).filter(Boolean).concat(letters().filter(x => !DATA.order.includes(x.id)));
   $('#app').innerHTML = `
 <header class="site-header"><div class="header-inner"><a class="brand" href="#top" data-action="top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>ONE TO BEYOND<small>코트디부아르에서 온 편지</small></span><span class="brand-bonjour">Bonjour <b>Côte d’Ivoire</b></span></a><nav><a href="#letter">기도편지</a><a href="#prayers">함께 기도</a>${DATA.letters.length > 1 ? '<a href="#archive">지난 편지</a>' : ''}<a href="#notes">마음 남기기</a></nav></div></header>
-<div class="wrap" id="top"><div class="edition-tools"><label for="edition">기도편지 모아보기<select id="edition">${ordered.map(e => `<option value="${a(e.id)}" ${e.id === l.id ? 'selected' : ''}>No. ${a(e.issue)} · ${a(e.date)} · ${a(String(e.title).replace(/\n/g, ' '))}</option>`).join('')}</select></label><div class="size-controls"><span>글자 크기</span><button data-action="size" data-step="-1" aria-label="글자 작게" ${state.size <= 16 ? 'disabled' : ''}>A−</button><button data-action="size" data-step="1" aria-label="글자 크게" ${state.size >= 24 ? 'disabled' : ''}>A+</button></div></div>
+<div class="wrap" id="top"><div class="edition-tools"><label for="edition">기도편지 모아보기<select id="edition">${ordered.map(e => `<option value="${a(e.id)}" ${e.id === l.id ? 'selected' : ''}>No. ${a(e.issue)} · ${a(e.date)} · ${a(String(e.title).replace(/\n/g, ' '))}</option>`).join('')}</select></label><button class="docx-btn" data-action="docx" title="글과 사진을 Word 파일로 받아 인쇄할 수 있어요">⤓ Word로 받기 <small>(인쇄용)</small></button><div class="size-controls"><span>글자 크기</span><button data-action="size" data-step="-1" aria-label="글자 작게" ${state.size <= 16 ? 'disabled' : ''}>A−</button><button data-action="size" data-step="1" aria-label="글자 크게" ${state.size >= 24 ? 'disabled' : ''}>A+</button></div></div>
 ${R.letterHTML(l, ctx)}</div>
 ${R.prayersHTML(l, ctx)}
 <div class="wrap"><div id="notes-root"></div>${archiveHTML(ordered, l)}<footer><span>CÔTE D’IVOIRE · 함께 쓰는 기도편지<br>Since 2026, One to Beyond</span><a href="#top" data-action="top">맨 위로 ↑</a></footer></div>`;
   window.OTBCommunity?.mount(l.id);
   window.OTBNotes?.mount(l.id);
   window.OTBBgm?.set(l);
+  if (countsFor !== l.id) { countsFor = null; loadCounts(); }
+}
+
+let docxBusy = false;
+async function downloadDocx(btn) {
+  if (docxBusy || !window.OTBDocx) return;
+  docxBusy = true;
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.textContent = '만드는 중…';
+  try {
+    await window.OTBDocx.download(letter(), (d, t) => { btn.textContent = `사진 담는 중… ${d}/${t}`; });
+    toast('Word 파일을 받았어요. 열어서 인쇄하시면 돼요.');
+  } catch { toast('Word 파일을 만들지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+  finally { docxBusy = false; btn.disabled = false; btn.innerHTML = orig; }
 }
 
 function modal(html, label) {
@@ -158,7 +216,8 @@ document.addEventListener('click', async ev => {
   else if (act === 'to-letter') goTo($('#letter'));
   else if (act === 'top') scrollTo({ top: 0, behavior: 'smooth' });
   else if (act === 'open-letter') openLetter(id);
-  else if (act === 'react') { const t = b.dataset.type; state[t][id] = !state[t][id]; save(); render(); document.querySelector(`[data-action="react"][data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); }
+  else if (act === 'react') toggleReaction(b.dataset.type, id);
+  else if (act === 'docx') await downloadDocx(b);
   else if (act === 'size') { state.size = Math.max(16, Math.min(24, state.size + Number(b.dataset.step))); save(); render(); }
   else if (act === 'share') await share();
   else if (act === 'photo') modal(`<img src="${esc(b.dataset.src)}" alt="${esc(b.dataset.caption)}">${b.dataset.caption ? `<p class="help">${esc(b.dataset.caption)}</p>` : ''}`, '사진 크게 보기');
