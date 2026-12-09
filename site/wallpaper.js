@@ -104,17 +104,19 @@
     g.fillStyle = GOLD; g.font = `600 30px ${FONT}`; g.letterSpacing = '6px';
     g.fillText('PRAY WITH US', x, y); g.letterSpacing = '0px';
     y += 92; g.font = `700 68px ${FONT}`;
-    const head = '함께 기도해 주세요', hw = g.measureText(head).width;
-    shadow(g, false); highlight(g, x - 14, y - 34, hw + 30, 44);
-    shadow(g, true); g.fillStyle = '#fff'; g.fillText(head, x, y);
-    shadow(g, false); sketchStar(g, x + hw + 66, y - 66, 40);
-    shadow(g, true);
+    g.fillStyle = '#fff'; g.fillText('함께 기도해 주세요', x, y);
     y += 50; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, y, 70, 3);
     y += 110;
     ps.forEach((p, i) => {
       g.fillStyle = GOLD; g.font = `300 46px ${FONT}`; g.fillText(String(i + 1).padStart(2, '0'), x, y);
       g.fillStyle = '#fff'; g.font = `600 54px ${FONT}`;
       const t = wrap(g, p.title, W - x - 120 - 90)[0] || '';
+      if (i === 0) { // 1번 기도제목: 형광펜 + 손그림 별 (2026-12-09 요청)
+        const tw = g.measureText(t).width;
+        shadow(g, false); highlight(g, x + 88, y - 26, tw + 26, 40);
+        sketchStar(g, x + 100 + tw + 58, y - 50, 34); shadow(g, true);
+        g.fillStyle = '#fff'; g.font = `600 54px ${FONT}`;
+      }
       g.fillText(t, x + 100, y);
       y += 128;
     });
