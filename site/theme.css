@@ -346,3 +346,6 @@ body{letter-spacing:-.01em}
 .lights-copy{display:none}
 @media(max-width:600px){.lights-frame{min-height:400px}.lights-head h3{font-size:24px}.lights-head .lights-today{font-size:16px}.lights-city{height:42%}}
 @media(max-width:700px){.lights-frame{aspect-ratio:auto;height:440px;min-height:0}}
+.pray-again{margin:10px 0 0;font-size:14px;line-height:1.5;color:#ffd98a;opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .3s;word-break:keep-all}
+.pray-again.show{opacity:1;max-height:80px}
+[data-theme="bonjour"] .pray-again{color:#b8742a}

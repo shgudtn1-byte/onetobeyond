@@ -93,9 +93,18 @@ function riseFrom(btn) {
   o.className = 'rise-light'; o.style.left = (r.left + 22) + 'px'; o.style.top = (r.top + r.height / 2) + 'px';
   document.body.appendChild(o); setTimeout(() => o.remove(), 2200);
 }
+// 오늘 이미 누른 버튼을 또 누르면: 버튼 바로 아래에 잠깐 안내 (2026-12-09 요청)
+const AGAIN_MSG = '오늘의 등불은 이미 켜 주셨어요 🕯 내일 또 와서 기도의 등불을 켜 주세요!';
+function againNote(btn) {
+  const card = btn.closest('.prayer-card') || btn.parentElement;
+  let n = card.querySelector('.pray-again');
+  if (!n) { n = document.createElement('p'); n.className = 'pray-again'; n.setAttribute('role', 'status'); btn.insertAdjacentElement('afterend', n); }
+  n.textContent = AGAIN_MSG; n.classList.remove('show'); void n.offsetWidth; n.classList.add('show');
+  clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 4500);
+}
 async function pray(btn) {
   const l = letter(), i = Number(btn.dataset.i), id = btn.dataset.id, key = 'amens:' + id;
-  if (!window.OTBLights || window.OTBLights.prayedToday(l.id, i)) { toast('오늘은 이 기도제목에 등불을 켜 주셨어요. 내일 또 함께해요 🕯'); return; }
+  if (!window.OTBLights || window.OTBLights.prayedToday(l.id, i)) { againNote(btn); return; }
   riseFrom(btn);
   const ok = await window.OTBLights.light(l.id, i);
   if (!ok) { toast('등불을 켜지 못했어요. 잠시 후 다시 눌러 주세요.'); return; }
